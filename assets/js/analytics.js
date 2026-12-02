@@ -197,27 +197,27 @@
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
     if (!isFormspreeForm(form)) return;
+    if (typeof window.fetch !== "function") return;
     event.preventDefault();
 
     if (form.dataset.formspreeSubmitting === "true") return;
     form.dataset.formspreeSubmitting = "true";
 
     const submitButton = form.querySelector("button[type='submit'], input[type='submit']");
+    const params = leadParams(form);
     if (submitButton) submitButton.disabled = true;
+    form.setAttribute("aria-busy", "true");
     setFormStatus(form, formMessage(form, "Sending", "Enviando..."));
 
     const action = form.getAttribute("action") || "";
-    fetch(action, {
+    window.fetch(action, {
       method: (form.getAttribute("method") || "POST").toUpperCase(),
       body: new FormData(form),
       headers: { Accept: "application/json" },
     })
       .then((response) => {
         if (!response.ok) throw new Error(`Formspree request failed: ${response.status}`);
-        const params = leadParams(form);
         form.reset();
-        delete form.dataset.formspreeSubmitting;
-        if (submitButton) submitButton.disabled = false;
         setFormStatus(form, formMessage(form, "Success", "Gracias. Hemos recibido tu mensaje."));
         try {
           track("generate_lead", params);
@@ -226,9 +226,12 @@
         }
       })
       .catch(() => {
+        setFormStatus(form, formMessage(form, "Error", "No se ha podido enviar el mensaje. Inténtalo de nuevo."));
+      })
+      .finally(() => {
         delete form.dataset.formspreeSubmitting;
         if (submitButton) submitButton.disabled = false;
-        setFormStatus(form, formMessage(form, "Error", "No se ha podido enviar el mensaje. Inténtalo de nuevo."));
+        form.removeAttribute("aria-busy");
       });
   });
 })();

@@ -1,0 +1,15 @@
+# Feature map
+
+## Quote request form
+
+- Public routes: `/`, `/ca/`, `/en/`.
+- The contact form posts to the existing Formspree endpoint. When Fetch is available, the page shows localized sending, success or error feedback; without Fetch, the native form submission remains available.
+- GA4 records `generate_lead` only after a successful Formspree response, using values captured at submit time. Event parameters contain event type, guest-count bucket and presence flags, not contact details.
+- Reproducible checks: `.engstack/project.json` (`node --test tests/contact-form.test.cjs` plus JavaScript syntax checks).
+- Verification uses a local Formspree mock; it does not send an inquiry. Live receipt and deployed-page behavior remain unverified.
+
+## Wedding DJ service page
+
+- Public routes: `/es/dj-bodas-costa-brava.html`, `/ca/dj-bodas-costa-brava.html`, `/en/dj-bodas-costa-brava.html`.
+- The primary request-proposal CTA targets the matching home contact section and is tagged `wedding-service` for GA4 attribution.
+- The contact-form test checks locale-specific CTA routing and attribution.
