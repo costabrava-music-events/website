@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "name": "Contact form behavior and localized quote CTAs",
+      "argv": ["node", "--test", "tests/contact-form.test.cjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 120,
+      "cwd": "."
+    },
+    {
+      "name": "Analytics JavaScript syntax",
+      "argv": ["node", "--check", "assets/js/analytics.js"],
+      "kind": "static",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Site translations JavaScript syntax",
+      "argv": ["node", "--check", "assets/js/main.js"],
+      "kind": "static",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    }
+  ],
+  "protected": [
+    ".agents/**",
+    ".codex/**",
+    ".engstack/features/**",
+    ".engstack/project.json",
+    ".gitignore",
+    "test/**",
+    "tests/**"
+  ]
+}
