@@ -225,3 +225,20 @@
     }
   });
 })();
+
+
+/* Load date-gated festive decoration on public pages. */
+(() => {
+  try {
+    const currentScript = document.currentScript;
+    if (!currentScript || document.querySelector("script[data-cbme-seasonal-effects]")) return;
+
+    const seasonalScript = document.createElement("script");
+    seasonalScript.src = new URL("seasonal-effects.js", currentScript.src).href;
+    seasonalScript.dataset.cbmeSeasonalEffects = "true";
+    seasonalScript.async = true;
+    document.head.append(seasonalScript);
+  } catch (_error) {
+    // The seasonal script is optional and must not affect core page behavior.
+  }
+})();
