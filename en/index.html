@@ -1093,10 +1093,13 @@
                     name="event_type"
                     class="h-11 rounded-2xl border border-slate-200 bg-white px-4 text-sm shadow-sm outline-none transition focus:border-cb-aqua/60 focus:ring-4 focus:ring-cb-aqua/15 dark:border-slate-700/60 dark:bg-slate-950/20"
                   >
-                    <option data-i18n="event_wedding">Wedding</option>
-                    <option data-i18n="event_private">Private event</option>
-                    <option data-i18n="event_anniversary">Anniversary</option>
-                    <option data-i18n="event_fiesta">Local festival</option>
+                    <option value="" selected data-i18n="event_select">Select an event type</option>
+                    <option value="wedding" data-i18n="event_wedding">Wedding</option>
+                    <option value="private_event" data-i18n="event_private">Private event</option>
+                    <option value="anniversary" data-i18n="event_anniversary">Anniversary</option>
+                    <option value="local_festival" data-i18n="event_fiesta">Local festival</option>
+                    <option value="corporate_event" data-i18n="event_corporate">Corporate event</option>
+                    <option value="other" data-i18n="event_other">Other</option>
                   </select>
                 </label>
                   </div>
@@ -1162,6 +1165,7 @@
 
     <!-- Local JS -->
     <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/forms.js"></script>
     <script src="../assets/js/analytics.js"></script>
 </body>
 </html>

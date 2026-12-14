@@ -274,10 +274,13 @@
                     name="event_type"
                     class="h-11 rounded-2xl border border-slate-200 bg-white px-4 text-sm shadow-sm outline-none transition focus:border-cb-aqua/60 focus:ring-4 focus:ring-cb-aqua/15 dark:border-slate-700/60 dark:bg-slate-950/20"
                   >
-                    <option>Boda</option>
-                    <option>Evento Privado</option>
-                    <option>Aniversario</option>
-                    <option>Fiesta Mayor</option>
+                    <option value="" selected>Selecciona un tipo de evento</option>
+                    <option value="wedding">Boda</option>
+                    <option value="private_event">Evento privado</option>
+                    <option value="anniversary">Aniversario</option>
+                    <option value="local_festival">Fiesta mayor</option>
+                    <option value="corporate_event">Evento corporativo</option>
+                    <option value="other">Otro</option>
                   </select>
                 </label>
               </div>
@@ -319,6 +322,7 @@
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
     <script src="./assets/js/main.js"></script>
+    <script src="./assets/js/forms.js"></script>
     <script src="./assets/js/analytics.js"></script>
 </body>
 </html>

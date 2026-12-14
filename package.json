@@ -1,0 +1,12 @@
+{
+  "name": "costabrava-music-events-website",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "test:unit": "node --test tests/contact-form.test.cjs",
+    "test:e2e": "node --test tests/contact-form.e2e.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.61.1"
+  }
+}
