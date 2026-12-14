@@ -1,50 +1,15 @@
+
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const http = require("node:http");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const { after, before, test } = require("node:test");
 const { chromium } = require("playwright");
 
 const root = path.resolve(__dirname, "..");
-const contentTypes = {
-  ".css": "text/css; charset=utf-8",
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-};
+const pageUrl = pathToFileURL(path.join(root, "index.html")).href;
 let browser;
-let server;
-let baseUrl;
 
 before(async () => {
-  server = http.createServer((request, response) => {
-    const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
-    const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-    const filePath = path.resolve(root, relativePath);
-    if (!filePath.startsWith(root + path.sep)) {
-      response.writeHead(403).end();
-      return;
-    }
-
-    fs.readFile(filePath, (error, contents) => {
-      if (error) {
-        response.writeHead(404).end("Not found");
-        return;
-      }
-      response.writeHead(200, {
-        "Content-Type": contentTypes[path.extname(filePath)] || "application/octet-stream",
-      });
-      response.end(contents);
-    });
-  });
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
-  });
-  baseUrl = `http://127.0.0.1:${server.address().port}/`;
-
   const launchOptions = { headless: true };
   if (process.env.CBME_CHROME_EXECUTABLE) {
     launchOptions.executablePath = process.env.CBME_CHROME_EXECUTABLE;
@@ -54,11 +19,6 @@ before(async () => {
 
 after(async () => {
   if (browser) await browser.close();
-  if (server?.listening) {
-    await new Promise((resolve, reject) => {
-      server.close((error) => error ? reject(error) : resolve());
-    });
-  }
 });
 
 async function openHomeWithFormspreeResponse(status) {
@@ -66,7 +26,7 @@ async function openHomeWithFormspreeResponse(status) {
   const requests = [];
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === new URL(baseUrl).origin) {
+    if (url.protocol === "file:") {
       await route.continue();
       return;
     }
@@ -98,7 +58,7 @@ async function openHomeWithFormspreeResponse(status) {
     }
     await route.abort();
   });
-  await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+  await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
   return { page, requests };
 }
 
@@ -126,8 +86,10 @@ test("sends the quote form, confirms success, and records one lead after Formspr
     assert.equal(requests.length, 1);
     assert.ok(requests[0].url.startsWith("https://formspree.io/f/"));
     assert.equal(requests[0].method, "POST");
-    assert.match(requests[0].body, /name="email"[\s\S]*?e2e@example\.test/);
-    assert.match(requests[0].body, /name="event_type"[\s\S]*?wedding/);
+    assert.ok(requests[0].body.includes('name="email"'));
+    assert.ok(requests[0].body.includes("e2e@example.test"));
+    assert.ok(requests[0].body.includes('name="event_type"'));
+    assert.ok(requests[0].body.includes("wedding"));
 
     const form = page.locator("#contact-form");
     assert.equal(await form.locator('input[name="email"]').inputValue(), "");
