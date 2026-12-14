@@ -2,3 +2,5 @@
 .superpowers/
 _private/
 .engstack/run/
+
+node_modules/
