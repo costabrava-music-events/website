@@ -22,3 +22,25 @@ Revisión estática del código del sitio (14/12/2026). Este documento registra 
 - No se introduce una capa de consentimiento ni se redacta una política nueva en esta revisión: falta validar la información que se debe mostrar y las opciones de preferencia con los ajustes reales de los proveedores.
 
 Para cerrar el ticket hay que revisar las consolas de GA4, Formspree y Firebase, confirmar qué terceros reciben datos en producción y validar el texto ES/CA/EN. Después se podrá aplicar una preferencia de analítica sin bloquear el formulario de contacto.
+
+
+## Verificación de consola de GA4 (14/12/2026)
+
+Revisado en la propiedad de Analytics que recibe tráfico del sitio. Esta sección refleja lo que mostraba la consola; no se modificó ninguna opción.
+
+- El flujo web visible se llama `Costa Brava Music Events`, usa `G-3LVTS738CB` y había recibido tráfico en las últimas 48 horas. La URL configurada en el flujo es `https://www.costabravamusicevents.com`.
+- **Consent Mode:** GA4 avisaba de que faltaban señales de consentimiento del EEE; las señales de consentimiento de analítica de comportamiento y de publicidad aparecían inactivas. Esto concuerda con el código actual, que carga `gtag.js` sin un comando `consent default/update`.
+- **Google Signals:** la recogida de Google Signals aparecía desactivada. El código contiene `allow_google_signals: true`, que permite esa función si se habilitase en la propiedad; el ajuste de propiedad consultado estaba apagado.
+- **Medición mejorada:** activada, incluidos vistas de página, desplazamientos, clics de salida, búsquedas, vídeos, descargas e interacciones con formularios. Estas últimas pueden solaparse con los eventos de formulario manuales de `analytics.js`; debe resolverse antes de interpretar el embudo de leads.
+- **Ocultación:** la ocultación de correo estaba activa; la de claves de parámetros de consulta estaba inactiva. No se verificaron todas las URLs ni los valores que llegan en tráfico real.
+- **Conservación configurada:** eventos 2 meses; datos de usuario 14 meses; «borrar cuando haya actividad nueva del usuario» activado. La pantalla de GA4 aclara que esta opción no acorta la conservación de la mayoría de informes estándar agregados.
+
+### Consecuencias técnicas
+
+La preferencia de analítica debe persistirse antes de cargar la etiqueta, iniciar con la analítica denegada y actualizarla cuando la persona elija; si se rechaza, no debe descargarse `gtag.js` ni escribirse atribución/contexto en `sessionStorage`. La revocación debe detener eventos futuros y limpiar las claves de analítica propias. El formulario POST debe continuar funcionando con cualquier elección. Si se usa Consent Mode, Google exige enviar el estado predeterminado antes de `config`/`event` y actualizarlo al cambiar la elección; el modo no persiste por sí solo las preferencias.
+
+La primera capa deberá ofrecer aceptar y rechazar con visibilidad equivalente, acceso directo a configurar y una forma permanente de volver a las preferencias. La guía de la AEPD también indica que seguir navegando no equivale a consentir. Referencias oficiales: [Guía de cookies de la AEPD](https://www.aepd.es/guias/guia-cookies.pdf), [configurar Consent Mode con gtag.js](https://developers.google.com/tag-platform/security/guides/consent) y [acerca de Consent Mode](https://support.google.com/analytics/answer/10000067?hl=es).
+
+### Información aún sin validar
+
+La consola de GA4 no valida la configuración de Formspree/Firebase ni su conservación de datos; tampoco se inspeccionó el almacenamiento efectivo del navegador en una sesión limpia. Antes de publicar un aviso legal completo faltan, como mínimo, la identidad y dirección del responsable, el email de privacidad, los plazos aplicables a las consultas recibidas, la información de privacidad/cookies de Formspree y la confirmación de los terceros usados en producción. No se inventan esos datos ni se cambia la configuración de proveedor en esta revisión.
