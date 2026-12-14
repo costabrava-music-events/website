@@ -3,7 +3,10 @@
   const START_DATE = "2026-12-14";
   const END_DATE_EXCLUSIVE = "2027-01-07";
   const FLAKE_COUNT = 28;
-  const HOLIDAY_LOGO_SRC = "/assets/img/logo-holiday-santa-2026.svg";
+  const seasonalScript = document.currentScript || document.querySelector('script[src*="seasonal-effects.js"]');
+  const HOLIDAY_LOGO_SRC = seasonalScript
+    ? new URL("../img/logo-holiday-santa-2026.svg", seasonalScript.src).href
+    : "/assets/img/logo-holiday-santa-2026.svg";
 
   try {
     const today = new Intl.DateTimeFormat("en-CA", {
