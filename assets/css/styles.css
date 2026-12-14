@@ -299,3 +299,18 @@ body.cbme-lock {
   min-width: 0;
   max-width: 100%;
 }
+
+.cbme-swiper-toggle[aria-pressed="true"] {
+  border-color: #0f766e;
+  background-color: #ccfbf1;
+  color: #134e4a;
+}
+
+.cbme-swiper-toggle:focus-visible {
+  outline-color: #0f766e;
+}
+
+.swiper :is(a, button, video):focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
