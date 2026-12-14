@@ -9,6 +9,14 @@ solo permite la cuenta administradora configurada en Firebase.
 - `app.js`: editor, borrador local y guardado del histórico en Firestore.
 - `../firestore.rules`: acceso privado y validación de los presupuestos.
 
+## Borrador local e histórico
+
+- El borrador local se carga después de confirmar el usuario de Google y se guarda en una clave separada por su UID.
+- Cada borrador local caduca tras 30 días sin volver a guardarlo o abrirlo. El histórico de Firestore conserva sus propias reglas y no se elimina al descartar el borrador local.
+- Si existe un borrador antiguo en `localStorage` con la clave `cbme-quote`, la herramienta espera a que el usuario autenticado elija importarlo a su cuenta o descartarlo. Si ya hay otro borrador de esa cuenta, lo conserva como copia intercambiable antes de importar.
+- El formato antiguo no guardaba fecha de creación; por eso se mantiene hasta que el usuario lo importa o lo descarta, en vez de eliminarlo automáticamente sin poder saber su antigüedad.
+- `Descartar borrador local` requiere confirmación y solo reinicia el borrador del dispositivo. No borra presupuestos del histórico.
+
 Flux recomanat:
 
 1. Tria una plantilla.

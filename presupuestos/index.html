@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Pressupostos | Costa Brava Music Events</title>
-    <link rel="icon" href="../assets/img/logo-transparente.png" type="image/png" />
+    <link rel="icon" href="../assets/img/favicon.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" sizes="180x180" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Sora:wght@700;800&display=swap" rel="stylesheet" />
@@ -21,6 +22,15 @@
           Acceso protegido con Google
         </label>
         <button class="button accent" type="submit">Entrar con Google</button>
+        <div class="is-hidden" id="legacyDraftNotice" role="group" aria-labelledby="legacyDraftTitle">
+          <h2 id="legacyDraftTitle">Borrador anterior en este dispositivo</h2>
+          <p>Sesión iniciada como <strong id="migrationAccount"></strong>. El borrador puede contener datos de clientes y no se mostrará hasta que decidas qué hacer.</p>
+          <p id="migrationConflictMessage"></p>
+          <div class="inline-actions">
+            <button class="button accent" id="importLegacyDraft" type="button">Importar a esta cuenta</button>
+            <button class="button secondary" id="discardLegacyDraft" type="button">Descartar borrador anterior</button>
+          </div>
+        </div>
         <p class="lock-error" id="lockError" role="alert"></p>
       </form>
     </section>
@@ -139,6 +149,8 @@
       <section class="preview-wrap" aria-label="Vista previa del pressupost">
         <div class="preview-toolbar">
           <span class="save-status" id="saveStatus" role="status"></span>
+          <button class="button secondary is-hidden" id="swapDraftBackup" type="button">Intercambiar con otro borrador (0)</button>
+          <button class="button secondary" id="discardLocalDraft" type="button">Descartar borrador local</button>
           <button class="button" id="saveQuote" type="button">Guardar</button>
           <button class="button secondary" id="copySummary" type="button">Copiar resum</button>
           <button class="button accent" id="printQuote" type="button">Imprimir / PDF</button>
