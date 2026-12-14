@@ -1,3 +1,4 @@
+
 /* Costa Brava Music Events — public contact form delivery */
 (() => {
   const isFormspreeForm = (form) => {
@@ -31,15 +32,19 @@
     setFormStatus(form, formMessage(form, "Sending", "Enviando..."));
 
     const action = form.getAttribute("action") || "";
+    const formData = new FormData(form);
     window.fetch(action, {
       method: (form.getAttribute("method") || "POST").toUpperCase(),
-      body: new FormData(form),
+      body: formData,
       headers: { Accept: "application/json" },
     })
       .then((response) => {
         if (!response.ok) throw new Error(`Formspree request failed: ${response.status}`);
         setFormStatus(form, formMessage(form, "Success", "Gracias. Hemos recibido tu mensaje."));
-        form.dispatchEvent(new CustomEvent("cbme:lead", { bubbles: true }));
+        form.dispatchEvent(new CustomEvent("cbme:lead", {
+          bubbles: true,
+          detail: { formData },
+        }));
         form.reset();
       })
       .catch(() => {
