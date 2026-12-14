@@ -1,3 +1,4 @@
+
 /* Costa Brava Music Events — GA4 + conversion events */
 (() => {
   if (window.location.hostname === "www.costabravamusicevents.com") {
@@ -100,8 +101,7 @@
     return "201_plus";
   };
 
-  const leadParams = (form) => {
-    const data = new FormData(form);
+  const leadParams = (form, data = new FormData(form)) => {
     return {
       form_id: form.getAttribute("id") || "contact_form",
       form_action: form.getAttribute("action") || "",
@@ -214,10 +214,14 @@
   document.addEventListener("cbme:lead", (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
-    track("generate_lead", {
-      ...leadParams(form),
-      ...consumeLeadContext(),
-      form_page_path: window.location.pathname,
-    });
+    try {
+      track("generate_lead", {
+        ...leadParams(form, event.detail?.formData),
+        ...consumeLeadContext(),
+        form_page_path: window.location.pathname,
+      });
+    } catch (_error) {
+      // Analytics failures must not interrupt a successfully sent form.
+    }
   });
 })();
