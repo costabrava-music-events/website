@@ -1,82 +1,47 @@
-# Costa Brava Music Events — Web estática (GitHub Pages)
+# Costa Brava Music Events — sitio web estático
 
-Sitio **100% estático** (solo **HTML + CSS + JavaScript**) para *Costa Brava Music Events*.
+El sitio público se sirve como HTML, CSS y JavaScript estáticos. Las páginas están en la raíz y en `ca/`, `en/` y `es/`; los recursos están en `assets/`.
 
-Incluye:
-- **Diseño moderno 2026** (hero inmersivo, micro-animaciones, scroll suave)
-- **Tailwind CSS (CDN)** + utilidades custom mínimas en `assets/css/styles.css`
-- **Alpine.js (CDN)** para menú móvil e interacciones ligeras
-- **Swiper.js** para carrusel de galería
-- **AOS** para animaciones on-scroll
-- Performance: `<picture>` + `srcset` + `loading="lazy"` donde aplica
+## Tecnologías
 
-> Nota: Las imágenes de demo se cargan desde Unsplash (externas) para que el diseño luzca desde el primer día.
-> Puedes reemplazarlas por imágenes locales en `assets/img/` cuando tengas tu media final.
+- HTML estático para las páginas y formularios.
+- Tailwind CSS compilado en `assets/css/tailwind.css`; `assets/css/tailwind.input.css` es el archivo de entrada visible.
+- JavaScript compartido en `assets/js/` para navegación, traducciones, analítica y formularios.
+- Alpine.js, Swiper, AOS y fuentes tipográficas cargados desde CDN.
+- Firebase Auth y Firestore para la herramienta privada de presupuestos.
 
----
+## Estructura
 
-## Estructura del proyecto
-
-```
+```text
 /
-  index.html
-  about.html
-  gallery.html
-  contact.html
-  assets/
-    css/
-      styles.css
-    js/
-      main.js
-    img/
-      brand-mark.svg
+  index.html                portada en español
+  contact.html              contacto estático
+  ca/                       páginas en catalán
+  en/                       páginas en inglés
+  es/                       páginas españolas de servicios y contenido
+  assets/css/               CSS fuente y compilado
+  assets/js/                interacciones compartidas
+  assets/img/               imágenes, iconos y marcas
+  presupuestos/             herramienta privada de presupuestos
+  sitemap.xml               inventario de URLs públicas y alternativas
 ```
 
----
-
-## Cómo previsualizar en local
-
-Opción rápida (doble clic): abre `index.html` en tu navegador.
-
-Opción recomendada (servidor local):
+## Vista previa local
 
 ```bash
 python3 -m http.server 4173
 ```
 
-Luego abre `http://localhost:4173`.
+Después, abre `http://localhost:4173`.
 
----
+## Publicación
 
-## Publicar en GitHub Pages (hoy mismo)
+La configuración del proveedor de publicación no está en este repositorio. `.github/workflows/tests.yml` ejecuta pruebas en pull requests y pushes a `main`, pero no publica el sitio. `firebase.json` configura Firestore y autenticación, no Firebase Hosting. La guía anterior de GitHub Pages describía una configuración genérica y no acreditaba la publicación activa.
 
-1. Sube el repositorio a GitHub (si aún no lo está).
-2. Ve a **Settings → Pages**.
-3. En **Build and deployment**:
-   - **Source**: *Deploy from a branch*
-   - **Branch**: `main`
-   - **Folder**: `/ (root)`
-4. Guarda. En 1–3 minutos tendrás la URL publicada.
+Antes de cambiar la publicación, confirma en el panel del proveedor la rama, el directorio publicado o el comando de build y la revisión desplegada. La estructura fuente está en la raíz, pero esto no confirma el directorio que sirve el proveedor.
 
----
+## Comandos disponibles
 
-## Personalización rápida (imprescindible)
+`package.json` declara comandos de prueba. No declara un generador de páginas, un compilador CSS ni un comando de publicación.
 
-- **Contacto**
-  - Cambia `hello@costabravamusicevents.com` y `+34 600 000 000` en `index.html` y `contact.html`.
-- **Formulario**
-  - Sustituye `https://formspree.io/f/your-form-id` por tu endpoint real de Formspree.
-- **Redes**
-  - Actualiza los enlaces del footer (Instagram/TikTok/Spotify).
-- **Imágenes**
-  - Reemplaza URLs externas por archivos en `assets/img/` y ajusta `srcset`.
-
----
-
-## Notas técnicas
-
-- **JS**
-  - Lógica compartida en `assets/js/main.js` (parallax sutil, Swiper, AOS y estado Alpine).
-- **CSS**
-  - Tailwind hace el 95% del styling; `assets/css/styles.css` contiene efectos y helpers (noise, focus, x-cloak).
-
+La evidencia del inventario de contenido y los límites de verificación está en [`docs/engineering/publication-and-content-sources.md`](docs/engineering/publication-and-content-sources.md). Las medidas de peso local de favicon e imágenes están en [`docs/seo/mobile-image-payloads-2026-12-14.md`](docs/seo/mobile-image-payloads-2026-12-14.md).

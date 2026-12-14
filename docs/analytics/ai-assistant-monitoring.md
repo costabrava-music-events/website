@@ -1,14 +1,10 @@
 # AI Assistant traffic monitoring
 
-## Current baseline
+## Current baseline — 14/12/2026
 
-The latest available export attributes 6 sessions to `AI Assistant`, with 50%
-engaged sessions and 2 key events. This is a useful signal, not a trend or a
-basis for paid investment decisions.
+The latest read-only GA4 review showed a low volume of AI Assistant traffic. The sample is too small to establish a trend or guide paid investment.
 
-Keep this channel separate from Organic Search in monthly reporting. Compare it
-with Direct, Organic Search and Referral using the same date range and landing
-page scope.
+Keep this channel separate from Organic Search in monthly reporting. Compare it with Direct, Organic Search and Referral using the same date range and landing page scope.
 
 ## GA4 report
 
@@ -52,7 +48,7 @@ inventing attribution.
 
 ## Decision rule
 
-Do not change budgets or positioning from the current six-session sample. After
-30-60 days, review trend, landing pages, engaged sessions, contact CTA clicks
+Do not change budgets or positioning from the current low-volume sample. After
+30–60 days, review trend, landing pages, engaged sessions, contact CTA clicks
 and confirmed leads. Treat a channel as actionable only when it shows repeated
 commercial activity across more than one reporting period.

@@ -38,8 +38,11 @@ const db = getFirestore(app, "cbme-quotes");
   const allItems = data.catalog.flatMap((group) => group.items.map((item) => ({ ...item, group: group.group })));
   const defaultLanguage = "ca";
   const previewRenderDelay = 300;
+  const legacyDraftKey = "cbme-quote";
+  const draftStoragePrefix = "cbme-quote:v2:";
+  const draftExpiryMs = 30 * 24 * 60 * 60 * 1000;
 
-  let state = loadState() || createInitialState();
+  let state = createInitialState();
   let savedQuotes = [];
   let previewRenderTimeout = null;
   let currentUser;
@@ -133,12 +136,102 @@ const db = getFirestore(app, "cbme-quotes");
     return template.itemIds.map((id) => allItems.find((item) => item.id === id)).filter(Boolean).map((item) => ({ ...item, ...itemText(item, language), qty: 1, custom: false, nameEdited: false, descriptionEdited: false }));
   }
 
-  function loadState() {
+  function userDraftKey(userId) {
+    return `${draftStoragePrefix}${userId}:active`;
+  }
+
+  function userDraftArchiveKey(userId) {
+    return `${draftStoragePrefix}${userId}:archive`;
+  }
+
+  function loadState(userId) {
     try {
-      const saved = localStorage.getItem("cbme-quote");
-      return saved ? normalizeState(JSON.parse(saved)) : null;
+      const saved = localStorage.getItem(userDraftKey(userId));
+      if (!saved) return null;
+      const envelope = JSON.parse(saved);
+      const savedAt = Number(envelope?.savedAt);
+      if (
+        envelope?.version !== 2 ||
+        envelope?.userId !== userId ||
+        !envelope.state ||
+        !Number.isFinite(savedAt) ||
+        Date.now() - savedAt > draftExpiryMs
+      ) {
+        localStorage.removeItem(userDraftKey(userId));
+        return null;
+      }
+      return normalizeState(envelope.state);
     } catch {
       return null;
+    }
+  }
+
+  function readLegacyDraft() {
+    try {
+      const saved = localStorage.getItem(legacyDraftKey);
+      if (!saved) return null;
+      const draft = JSON.parse(saved);
+      return draft && typeof draft === "object" && !Array.isArray(draft)
+        ? normalizeState(draft)
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function readDraftArchive(userId) {
+    try {
+      const saved = localStorage.getItem(userDraftArchiveKey(userId));
+      if (!saved) return [];
+      const envelope = JSON.parse(saved);
+      if (envelope?.version !== 2 || envelope?.userId !== userId || !Array.isArray(envelope.drafts)) return [];
+      return envelope.drafts.filter((draft) => {
+        const savedAt = Number(draft?.savedAt);
+        return draft?.state && Number.isFinite(savedAt) && Date.now() - savedAt <= draftExpiryMs;
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  function saveDraftArchive(userId, drafts) {
+    try {
+      localStorage.setItem(userDraftArchiveKey(userId), JSON.stringify({
+        version: 2,
+        userId,
+        drafts,
+      }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function archiveDraft(userId, draft) {
+    const drafts = readDraftArchive(userId);
+    drafts.push({ savedAt: Date.now(), state: draft });
+    return saveDraftArchive(userId, drafts);
+  }
+
+  function storeUserDraft(userId, draft) {
+    try {
+      localStorage.setItem(userDraftKey(userId), JSON.stringify({
+        version: 2,
+        userId,
+        savedAt: Date.now(),
+        state: draft,
+      }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function hasLegacyDraft() {
+    try {
+      return localStorage.getItem(legacyDraftKey) !== null;
+    } catch {
+      return false;
     }
   }
 
@@ -178,7 +271,36 @@ const db = getFirestore(app, "cbme-quotes");
   }
 
   function saveState() {
-    localStorage.setItem("cbme-quote", JSON.stringify(state));
+    if (!currentUser) return;
+    if (!storeUserDraft(currentUser.uid, state)) {
+      setSaveStatus("No se ha podido guardar el borrador local en este dispositivo");
+    }
+  }
+
+  function refreshDraftArchiveControl() {
+    if (!currentUser) return;
+    const drafts = readDraftArchive(currentUser.uid);
+    const button = $("#swapDraftBackup");
+    button.classList.toggle("is-hidden", drafts.length === 0);
+    button.textContent = `Intercambiar con otro borrador (${drafts.length})`;
+  }
+
+  async function openQuoteWorkspace(user, nextState) {
+    currentUser = user;
+    state = nextState;
+    savedQuotes = [];
+    $("#legacyDraftNotice").classList.add("is-hidden");
+    $("#lockForm button[type='submit']").classList.remove("is-hidden");
+    $("#lockScreen").classList.add("is-hidden");
+    $("#quoteApp").classList.remove("is-hidden");
+    render();
+    refreshDraftArchiveControl();
+    try {
+      await loadSavedQuotes();
+    } catch (error) {
+      setSaveStatus(error.code === "permission-denied" ? "No tienes permisos para cargar el histórico" : "No se ha podido cargar el histórico");
+      console.error(error);
+    }
   }
 
   function subtotal() {
@@ -529,6 +651,68 @@ const db = getFirestore(app, "cbme-quotes");
       $("#copySummary").textContent = t("copied");
       setTimeout(() => ($("#copySummary").textContent = t("copySummary")), 1200);
     });
+    $("#importLegacyDraft").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const legacyState = readLegacyDraft();
+      if (!legacyState) {
+        $("#lockError").textContent = "No se puede leer el borrador anterior. Puedes descartarlo explícitamente.";
+        return;
+      }
+      const accountState = loadState(currentUser.uid);
+      if (accountState && !archiveDraft(currentUser.uid, accountState)) {
+        $("#lockError").textContent = "No se pudo conservar una copia del borrador de esta cuenta; no se ha importado el anterior.";
+        return;
+      }
+      if (!storeUserDraft(currentUser.uid, legacyState)) {
+        $("#lockError").textContent = "No se pudo guardar el borrador anterior; sigue guardado en este dispositivo.";
+        return;
+      }
+      try {
+        localStorage.removeItem(legacyDraftKey);
+      } catch {
+        $("#lockError").textContent = "El borrador se ha importado, pero no se pudo retirar la copia anterior del dispositivo.";
+      }
+      await openQuoteWorkspace(currentUser, legacyState);
+    });
+    $("#discardLegacyDraft").addEventListener("click", async () => {
+      if (!currentUser || !window.confirm("¿Descartar definitivamente el borrador anterior guardado en este dispositivo?")) return;
+      try {
+        localStorage.removeItem(legacyDraftKey);
+      } catch {
+        $("#lockError").textContent = "No se pudo descartar el borrador anterior.";
+        return;
+      }
+      await openQuoteWorkspace(currentUser, loadState(currentUser.uid) || createInitialState());
+    });
+    $("#swapDraftBackup").addEventListener("click", () => {
+      if (!currentUser) return;
+      syncStateFromForm();
+      flushPreviewRender(true);
+      const drafts = readDraftArchive(currentUser.uid);
+      const previous = drafts.pop();
+      if (!previous) return;
+      drafts.push({ savedAt: Date.now(), state });
+      if (!saveDraftArchive(currentUser.uid, drafts)) {
+        setSaveStatus("No se pudo intercambiar el borrador guardado");
+        return;
+      }
+      state = normalizeState(previous.state);
+      render();
+      refreshDraftArchiveControl();
+      setSaveStatus("Se ha recuperado el otro borrador local");
+    });
+    $("#discardLocalDraft").addEventListener("click", () => {
+      if (!currentUser || !window.confirm("¿Descartar el borrador local de esta cuenta? El histórico guardado no se eliminará.")) return;
+      try {
+        localStorage.removeItem(userDraftKey(currentUser.uid));
+      } catch {
+        setSaveStatus("No se pudo descartar el borrador local");
+        return;
+      }
+      state = createInitialState();
+      render();
+      setSaveStatus("Borrador local descartado; el histórico sigue intacto");
+    });
     $("#lockForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       try {
@@ -634,20 +818,40 @@ const db = getFirestore(app, "cbme-quotes");
   bindEvents();
   render();
   onAuthStateChanged(auth, async (user) => {
-    if (!user) return;
+    if (!user) {
+      currentUser = null;
+      savedQuotes = [];
+      $("#lockScreen").classList.remove("is-hidden");
+      $("#quoteApp").classList.add("is-hidden");
+      $("#legacyDraftNotice").classList.add("is-hidden");
+      $("#lockForm button[type='submit']").classList.remove("is-hidden");
+      return;
+    }
     if (!adminEmails.includes(user.email) || !user.emailVerified) {
+      currentUser = null;
+      savedQuotes = [];
+      $("#lockScreen").classList.remove("is-hidden");
+      $("#quoteApp").classList.add("is-hidden");
+      $("#legacyDraftNotice").classList.add("is-hidden");
+      $("#lockForm button[type='submit']").classList.remove("is-hidden");
       $("#lockError").textContent = "Esta cuenta no tiene acceso.";
       await signOut(auth);
       return;
     }
     currentUser = user;
-    $("#lockScreen").classList.add("is-hidden");
-    $("#quoteApp").classList.remove("is-hidden");
-    try {
-      await loadSavedQuotes();
-    } catch (error) {
-      setSaveStatus(error.code === "permission-denied" ? "No tienes permisos para cargar el histórico" : "No se ha podido cargar el histórico");
-      console.error(error);
+    if (hasLegacyDraft()) {
+      const legacyState = readLegacyDraft();
+      const accountState = loadState(user.uid);
+      $("#migrationAccount").textContent = user.email || "cuenta autenticada";
+      $("#migrationConflictMessage").textContent = accountState
+        ? "Ya hay un borrador de esta cuenta. Si importas el anterior, el actual quedará guardado como copia intercambiable."
+        : "Al importar, el borrador quedará asociado a esta cuenta y caducará tras 30 días sin cambios.";
+      $("#importLegacyDraft").disabled = !legacyState;
+      $("#lockError").textContent = legacyState ? "" : "No se puede leer el borrador anterior. Puedes descartarlo explícitamente.";
+      $("#legacyDraftNotice").classList.remove("is-hidden");
+      $("#lockForm button[type='submit']").classList.add("is-hidden");
+      return;
     }
+    await openQuoteWorkspace(user, loadState(user.uid) || createInitialState());
   });
 })();

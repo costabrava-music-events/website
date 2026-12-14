@@ -33,13 +33,20 @@
 
     const action = form.getAttribute("action") || "";
     const formData = new FormData(form);
+    if (!String(formData.get("event_type") || "").trim()) {
+      formData.set("event_type", "not_indicated");
+    }
     window.fetch(action, {
       method: (form.getAttribute("method") || "POST").toUpperCase(),
       body: formData,
       headers: { Accept: "application/json" },
     })
       .then((response) => {
-        if (!response.ok) throw new Error(`Formspree request failed: ${response.status}`);
+        if (!response.ok) {
+          const error = new Error(`Formspree request failed: ${response.status}`);
+          error.failureCategory = response.status >= 500 ? "http_server_error" : "http_client_error";
+          throw error;
+        }
         setFormStatus(form, formMessage(form, "Success", "Gracias. Hemos recibido tu mensaje."));
         form.dispatchEvent(new CustomEvent("cbme:lead", {
           bubbles: true,
@@ -47,8 +54,15 @@
         }));
         form.reset();
       })
-      .catch(() => {
+      .catch((error) => {
         setFormStatus(form, formMessage(form, "Error", "No se ha podido enviar el mensaje. Inténtalo de nuevo."));
+        form.dispatchEvent(new CustomEvent("cbme:form-failure", {
+          bubbles: true,
+          detail: {
+            formData,
+            failureCategory: error?.failureCategory || "network",
+          },
+        }));
       })
       .finally(() => {
         delete form.dataset.formspreeSubmitting;

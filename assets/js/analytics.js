@@ -36,7 +36,6 @@
     "utm_medium",
     "utm_campaign",
     "utm_content",
-    "utm_term",
   ];
 
   const campaignParamsFromObject = (value) => {
@@ -102,12 +101,13 @@
   };
 
   const leadParams = (form, data = new FormData(form)) => {
+    const rawEventType = String(data.get("event_type") || "").trim();
     return {
       form_id: form.getAttribute("id") || "contact_form",
       form_action: form.getAttribute("action") || "",
       contact_method: "form",
       cta_location: form.getAttribute("data-cta-location") || "contact_form",
-      event_type: String(data.get("event_type") || "unknown").slice(0, 60),
+      event_type: !rawEventType || rawEventType === "not_indicated" ? "unknown" : rawEventType.slice(0, 60),
       guest_count_bucket: guestBucket(data.get("guest_count")),
       has_phone: Boolean(String(data.get("phone") || "").trim()),
       has_event_date: Boolean(String(data.get("event_date") || "").trim()),
@@ -129,14 +129,20 @@
     }
   };
 
-  const consumeLeadContext = () => {
+  const leadContextParams = (consume = false) => {
     try {
       const value = window.sessionStorage.getItem(LEAD_CONTEXT_STORAGE_KEY);
-      window.sessionStorage.removeItem(LEAD_CONTEXT_STORAGE_KEY);
       if (!value) return {};
       const context = JSON.parse(value);
-      if (!context || typeof context !== "object") return {};
-      if (Date.now() - Number(context.captured_at) > LEAD_CONTEXT_MAX_AGE_MS) return {};
+      if (!context || typeof context !== "object") {
+        if (consume) window.sessionStorage.removeItem(LEAD_CONTEXT_STORAGE_KEY);
+        return {};
+      }
+      if (Date.now() - Number(context.captured_at) > LEAD_CONTEXT_MAX_AGE_MS) {
+        if (consume) window.sessionStorage.removeItem(LEAD_CONTEXT_STORAGE_KEY);
+        return {};
+      }
+      if (consume) window.sessionStorage.removeItem(LEAD_CONTEXT_STORAGE_KEY);
       return {
         lead_source_path: typeof context.page_path === "string" ? context.page_path.slice(0, 200) : "unknown",
         cta_location: typeof context.cta_location === "string" ? context.cta_location.slice(0, 60) : "unknown",
@@ -145,6 +151,13 @@
       return {};
     }
   };
+
+  const formEventParams = (form, event) => ({
+    ...leadParams(form, event.detail?.formData),
+    ...leadContextParams(false),
+    form_page_path: window.location.pathname,
+  });
+  const startedForms = new WeakSet();
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest("a[href]");
@@ -217,11 +230,37 @@
     try {
       track("generate_lead", {
         ...leadParams(form, event.detail?.formData),
-        ...consumeLeadContext(),
+        ...leadContextParams(true),
         form_page_path: window.location.pathname,
       });
     } catch (_error) {
       // Analytics failures must not interrupt a successfully sent form.
+    }
+  });
+
+  document.addEventListener("focusin", (event) => {
+    const form = event.target.closest?.('form[action^="https://formspree.io/f/"]');
+    if (!(form instanceof HTMLFormElement) || startedForms.has(form)) return;
+    startedForms.add(form);
+    try {
+      track("contact_form_start", formEventParams(form, event));
+    } catch (_error) {
+      // Analytics failures must not interfere with a form interaction.
+    }
+  });
+
+  document.addEventListener("cbme:form-failure", (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    try {
+      track("contact_form_failure", {
+        ...formEventParams(form, event),
+        failure_category: ["http_client_error", "http_server_error", "network"].includes(event.detail?.failureCategory)
+          ? event.detail.failureCategory
+          : "unknown",
+      });
+    } catch (_error) {
+      // Analytics failures must not interfere with the contact form.
     }
   });
 })();

@@ -44,14 +44,54 @@
 })();
 
 /**
- * Swiper init (gallery)
+ * Swipers (autoplay respects reduced motion and can be toggled by the visitor).
  */
 (() => {
-  const el = document.querySelector(".js-gallery-swiper");
-  if (!el || typeof Swiper === "undefined") return;
+  if (typeof Swiper === "undefined") return;
 
-  // eslint-disable-next-line no-new
-  new Swiper(el, {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const breakpoints = {
+    640: { slidesPerView: 2.0, spaceBetween: 16 },
+    1024: { slidesPerView: 3.0, spaceBetween: 18 },
+    1280: { slidesPerView: 4.0, spaceBetween: 20 },
+  };
+
+  const initialize = (selector, options) => {
+    const el = document.querySelector(selector);
+    if (!el) return;
+
+    const autoplayOptions = options.autoplay;
+    const swiper = new Swiper(el, {
+      ...options,
+      keyboard: { enabled: true, onlyInViewport: true, pageUpDown: false },
+      autoplay: {
+        ...autoplayOptions,
+        enabled: !reducedMotion.matches,
+      },
+    });
+    const button = el.parentElement.querySelector("[data-swiper-toggle]");
+
+    const setAutoplay = (enabled) => {
+      if (enabled) {
+        swiper.params.autoplay.enabled = true;
+        swiper.autoplay.start();
+      } else {
+        swiper.autoplay.stop();
+      }
+      button?.setAttribute("aria-pressed", String(enabled));
+    };
+
+    button?.addEventListener("click", () => {
+      setAutoplay(button.getAttribute("aria-pressed") !== "true");
+    });
+
+    reducedMotion.addEventListener?.("change", (event) => {
+      if (event.matches) setAutoplay(false);
+    });
+    button?.setAttribute("aria-pressed", String(!reducedMotion.matches));
+  };
+
+  initialize(".js-gallery-swiper", {
     loop: true,
     speed: 1800,
     slidesPerView: 1.15,
@@ -62,23 +102,10 @@
       disableOnInteraction: false,
       pauseOnMouseEnter: true,
     },
-    breakpoints: {
-      640: { slidesPerView: 2.0, spaceBetween: 16 },
-      1024: { slidesPerView: 3.0, spaceBetween: 18 },
-      1280: { slidesPerView: 4.0, spaceBetween: 20 },
-    },
+    breakpoints,
   });
-})();
 
-/**
- * Swiper init (artists/partners)
- */
-(() => {
-  const el = document.querySelector(".js-partners-swiper");
-  if (!el || typeof Swiper === "undefined") return;
-
-  // eslint-disable-next-line no-new
-  new Swiper(el, {
+  initialize(".js-partners-swiper", {
     loop: true,
     speed: 1200,
     slidesPerView: 1.15,
@@ -90,23 +117,10 @@
       pauseOnMouseEnter: true,
     },
     allowTouchMove: true,
-    breakpoints: {
-      640: { slidesPerView: 2.0, spaceBetween: 16 },
-      1024: { slidesPerView: 3.0, spaceBetween: 18 },
-      1280: { slidesPerView: 4.0, spaceBetween: 20 },
-    },
+    breakpoints,
   });
-})();
 
-/**
- * Swiper init (event partners)
- */
-(() => {
-  const el = document.querySelector(".js-event-partners-swiper");
-  if (!el || typeof Swiper === "undefined") return;
-
-  // eslint-disable-next-line no-new
-  new Swiper(el, {
+  initialize(".js-event-partners-swiper", {
     loop: false,
     rewind: true,
     speed: 1200,
@@ -119,11 +133,7 @@
       pauseOnMouseEnter: true,
     },
     allowTouchMove: true,
-    breakpoints: {
-      640: { slidesPerView: 2.0, spaceBetween: 16 },
-      1024: { slidesPerView: 3.0, spaceBetween: 18 },
-      1280: { slidesPerView: 4.0, spaceBetween: 20 },
-    },
+    breakpoints,
   });
 })();
 
@@ -229,6 +239,7 @@ window.cbmeApp = function cbmeApp() {
       proposal_copy:
         "Cuéntanos la fecha, el espacio y el número de invitados. Te responderemos con una propuesta clara y ajustada a tu celebración.",
       proposal_cta: "Pedir propuesta",
+      carousel_motion: "Movimiento automático",
       partners_title: "Artistas",
       partners_copy:
         "Colaboramos con DJs, bandas y propuestas en vivo para crear experiencias musicales a medida en cada evento.",
@@ -299,11 +310,12 @@ window.cbmeApp = function cbmeApp() {
       event_corporate: "Evento corporativo",
       event_other: "Otro",
       form_message: "Mensaje",
-      form_optional_details: "Añadir detalles del evento (opcional)",
+      form_optional_details: "Añadir datos del evento (opcional; ayuda a ajustar el presupuesto)",
       form_submit: "Enviar",
       form_privacy: "Usaremos tus datos solo para responder a tu solicitud.",
       footer_local_guides: "Guías locales",
       footer_blog: "Blog",
+      footer_contact_page: "Contacto",
       footer_brand: "Costa Brava Music Events",
       footer_tagline: "Música, sonido e iluminación que hacen vibrar tu evento",
       footer_rights:
@@ -333,6 +345,7 @@ window.cbmeApp = function cbmeApp() {
       proposal_title: "Vols que preparem la teva proposta?",
       proposal_copy: "Explica'ns la data, l'espai i el nombre de convidats. Et respondrem amb una proposta clara i ajustada a la teva celebració.",
       proposal_cta: "Demanar proposta",
+      carousel_motion: "Moviment automàtic",
       partners_title: "Artistes",
       partners_copy: "Col·laborem amb DJs, bandes i propostes en directe per crear experiències musicals a mida a cada esdeveniment.",
       event_partners_title: "Partners",
@@ -398,11 +411,12 @@ window.cbmeApp = function cbmeApp() {
       event_corporate: "Esdeveniment corporatiu",
       event_other: "Altres",
       form_message: "Missatge",
-      form_optional_details: "Afegir detalls de l'esdeveniment (opcional)",
+      form_optional_details: "Afegir dades de l'esdeveniment (opcional; ajuda a ajustar el pressupost)",
       form_submit: "Enviar",
       form_privacy: "Farem servir les teves dades només per respondre la sol·licitud.",
       footer_local_guides: "Guies locals",
       footer_blog: "Blog",
+      footer_contact_page: "Contacte (ES)",
       footer_brand: "Costa Brava Music Events",
       footer_tagline: "Música, so i il·luminació que fan vibrar el teu esdeveniment",
       footer_rights:
@@ -433,6 +447,7 @@ window.cbmeApp = function cbmeApp() {
       proposal_title: "Planning a destination wedding or event?",
       proposal_copy: "Tell us your date, venue and guest count. We will come back with a clear proposal tailored to your celebration.",
       proposal_cta: "Request a proposal",
+      carousel_motion: "Automatic movement",
       partners_title: "Artists",
       partners_copy: "We collaborate with DJs, bands and live acts to create tailor-made music experiences for every event.",
       event_partners_title: "Partners",
@@ -501,11 +516,12 @@ window.cbmeApp = function cbmeApp() {
       event_corporate: "Corporate event",
       event_other: "Other",
       form_message: "Message",
-      form_optional_details: "Add event details (optional)",
+      form_optional_details: "Add event details (optional; helps tailor your proposal)",
       form_submit: "Send",
       form_privacy: "We will only use your details to respond to your request.",
       footer_local_guides: "Local guides",
       footer_blog: "Blog",
+      footer_contact_page: "Contact (Spanish)",
       footer_brand: "Costa Brava Music Events",
       footer_tagline: "Music, sound and lighting that make your event come alive",
       footer_rights:
