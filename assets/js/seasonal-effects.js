@@ -5,8 +5,8 @@
   const FLAKE_COUNT = 28;
   const seasonalScript = document.currentScript || document.querySelector('script[src*="seasonal-effects.js"]');
   const HOLIDAY_LOGO_SRC = seasonalScript
-    ? new URL("../img/logo-holiday-santa-2026.svg", seasonalScript.src).href
-    : "/assets/img/logo-holiday-santa-2026.svg";
+    ? new URL("../img/cbme-christmas-logo.png", seasonalScript.src).href
+    : "/assets/img/cbme-christmas-logo.png";
 
   try {
     const today = new Intl.DateTimeFormat("en-CA", {
