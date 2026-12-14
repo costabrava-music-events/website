@@ -279,3 +279,23 @@ body.cbme-lock {
     will-change: auto;
   }
 }
+
+/* Keep the optional event details panel and its controls inside the contact form grid. */
+#contact-form .cbme-contact-event-details {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+}
+
+#contact-form .cbme-contact-event-details > div,
+#contact-form .cbme-contact-event-details label {
+  min-width: 0;
+}
+
+#contact-form .cbme-contact-event-details input,
+#contact-form .cbme-contact-event-details select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}

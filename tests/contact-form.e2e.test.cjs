@@ -129,3 +129,43 @@ test("keeps the form retryable and records no lead when Formspree rejects it", a
     await page.close();
   }
 });
+
+
+test("keeps optional event details inside the contact form on desktop and mobile", async () => {
+  const { page } = await openHomeWithFormspreeResponse(200);
+  try {
+    const form = page.locator("#contact-form");
+    const details = form.locator("details");
+    await details.locator("summary").click();
+
+    for (const viewport of [
+      { name: "desktop", width: 1440, height: 1000 },
+      { name: "mobile", width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      const layout = await details.evaluate((panel) => {
+        const panelRect = panel.getBoundingClientRect();
+        const gridRect = panel.parentElement.getBoundingClientRect();
+        const controls = Array.from(panel.querySelectorAll("input, select")).map((control) => {
+          const rect = control.getBoundingClientRect();
+          return { left: rect.left, right: rect.right };
+        });
+        return {
+          panel: { left: panelRect.left, right: panelRect.right },
+          grid: { left: gridRect.left, right: gridRect.right },
+          controls,
+          clientWidth: panel.clientWidth,
+          scrollWidth: panel.scrollWidth,
+        };
+      });
+
+      assert.ok(Math.abs(layout.panel.left - layout.grid.left) <= 1, viewport.name + ": panel should start at the form grid edge");
+      assert.ok(Math.abs(layout.panel.right - layout.grid.right) <= 1, viewport.name + ": panel should span the form grid");
+      assert.equal(layout.controls.length, 5);
+      assert.ok(layout.controls.every((control) => control.left >= layout.panel.left - 1 && control.right <= layout.panel.right + 1), viewport.name + ": event fields should stay inside the panel");
+      assert.ok(layout.scrollWidth <= layout.clientWidth + 1, viewport.name + ": panel should not overflow horizontally");
+    }
+  } finally {
+    await page.close();
+  }
+});
