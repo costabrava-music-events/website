@@ -1,7 +1,9 @@
+
 (() => {
   const START_DATE = "2026-12-14";
   const END_DATE_EXCLUSIVE = "2027-01-07";
   const FLAKE_COUNT = 28;
+  const HOLIDAY_LOGO_SRC = "/assets/img/logo-holiday-santa-2026.svg";
 
   try {
     const today = new Intl.DateTimeFormat("en-CA", {
@@ -21,22 +23,15 @@
       ].join(",");
 
       document.querySelectorAll(logoSelector).forEach((logo) => {
-        if (logo.closest(".cbme-holiday-logo") || !logo.parentNode) return;
+        const originalSrc = logo.getAttribute("src");
+        if (!originalSrc || logo.dataset.cbmeOriginalSrc) return;
 
-        const wrapper = document.createElement("span");
-        wrapper.className = "cbme-holiday-logo";
-        if (logo.getBoundingClientRect().width <= 120) {
-          wrapper.classList.add("cbme-holiday-logo--compact");
-        }
-
-        logo.parentNode.insertBefore(wrapper, logo);
-        wrapper.appendChild(logo);
-
-        const hat = document.createElement("span");
-        hat.className = "cbme-santa-hat";
-        hat.setAttribute("aria-hidden", "true");
-        hat.innerHTML = '<span class="cbme-santa-hat__cap"></span><span class="cbme-santa-hat__brim"></span><span class="cbme-santa-hat__pom"></span>';
-        wrapper.appendChild(hat);
+        logo.dataset.cbmeOriginalSrc = originalSrc;
+        logo.addEventListener("error", () => {
+          logo.setAttribute("src", originalSrc);
+          delete logo.dataset.cbmeOriginalSrc;
+        }, { once: true });
+        logo.setAttribute("src", HOLIDAY_LOGO_SRC);
       });
 
       if (!document.querySelector(".cbme-snowfall")) {
@@ -66,10 +61,9 @@
       window.setTimeout(() => {
         root.classList.remove("cbme-seasonal-active");
         document.querySelector(".cbme-snowfall")?.remove();
-        document.querySelectorAll(".cbme-holiday-logo").forEach((wrapper) => {
-          const logo = wrapper.querySelector("img");
-          if (logo && wrapper.parentNode) wrapper.parentNode.insertBefore(logo, wrapper);
-          wrapper.remove();
+        document.querySelectorAll("[data-cbme-original-src]").forEach((logo) => {
+          logo.setAttribute("src", logo.dataset.cbmeOriginalSrc);
+          delete logo.dataset.cbmeOriginalSrc;
         });
       }, Math.max(0, expiry - Date.now()));
     };
