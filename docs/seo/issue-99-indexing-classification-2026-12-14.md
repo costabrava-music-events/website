@@ -133,3 +133,40 @@ Las URLs afectadas no aparecen entre esas ocho páginas. Search Console no expon
 ## Siguiente comprobación
 
 El dato pendiente para cerrar el análisis técnico es una comparación de enlaces internos por URL en el sitio desplegado. El checkout local presenta 100 entradas de sitemap frente a las 124 leídas en producción y cambios sin commitear; primero hay que sincronizar una copia limpia con la versión publicada. Hasta entonces, este documento no autoriza cambios ni despliegues en producción.
+
+
+## Verificación de servicios con inspección de URL (14/12/2026, 20:05 CET)
+
+Estas observaciones se obtuvieron en Inspección de URLs de Search Console y en las pruebas de URL publicada. Son una actualización por URL; **no sustituyen ni recalculan** las exportaciones del informe de Páginas (actualizadas el 11/12).
+
+### Servicios que la exportación clasificaba como descubiertos
+
+| URL | Estado del índice en inspección | Sitemap/referencias reportadas por inspección | Prueba publicada | Canonical y robots del HTML probado |
+|---|---|---|---|---|
+| `/ca/iluminacion-ambiental-bodas-costa-brava.html` | Google no reconoce la URL; no hay rastreo | No se detectaron sitemap ni página de referencia | Disponible para Google | Canonical propia; `index,follow`; hreflang CA/ES/EN/x-default |
+| `/ca/musica-eventos-privados-girona.html` | Google no reconoce la URL; no hay rastreo | No se detectaron sitemap ni página de referencia | Disponible para Google | Canonical propia; `index,follow`; hreflang CA/ES/EN/x-default |
+| `/es/decoracion-eventos-costa-brava.html` | Google no reconoce la URL; no hay rastreo | No se detectaron sitemap ni página de referencia | Disponible para Google | Canonical propia; `index,follow`; hreflang ES/CA/EN/x-default |
+| `/es/sonido-iluminacion-fiestas-mayores.html` | Descubierta: actualmente sin indexar | Inspección encontró `sitemap.xml`; no detectó página de referencia | Disponible para Google | Canonical propia; `index,follow`; hreflang ES/CA/EN/x-default |
+
+Las cuatro páginas responden y permiten indexación en la prueba en vivo. Hay una diferencia entre la inclusión en el sitemap comprobada en la exportación/archivo público y lo que la inspección de URL detecta para las tres primeras; conservar ambos datos separados evita afirmar que Google las ha procesado. La prueba en vivo confirma accesibilidad y señales técnicas, pero **no confirma indexación ni calidad/diferenciación de contenido**.
+
+### Servicios que la exportación clasificaba como rastreados sin indexar
+
+| URL | Estado de índice consultado | Rastreo/referencias en Search Console | Canonical observada |
+|---|---|---|---|
+| `/ca/sonido-iluminacion-fiestas-mayores.html` | Rastreada: actualmente sin indexar | Último rastreo 16/11; sitemap y referencia a la versión ES | Declarada propia; Google eligió la URL inspeccionada |
+| `/en/musica-en-vivo-bodas-girona.html` | Rastreada: actualmente sin indexar | Último rastreo 29/09; sitemap; referencias desde `/en/blog-live-music-ceremony-cocktail-wedding-costa-brava.html` y `/en/local-guides.html` | Declarada propia; Google eligió la URL inspeccionada |
+| `/es/dj-fiestas-privadas-costa-brava.html` | **Ahora indexada en Google** | Último rastreo 14/12 a las 14:47; detectada en sitemap | Declarada propia; Google eligió la URL inspeccionada |
+| `/es/iluminacion-ambiental-bodas-costa-brava.html` | Rastreada: actualmente sin indexar | Último rastreo 22/09; el sitemap dio un error temporal; referencias desde la versión CA y `/es/guias-locales.html` | Declarada propia; Google eligió la URL inspeccionada |
+| `/es/produccion-eventos-girona.html` | Rastreada: actualmente sin indexar | Último rastreo 18/07; referencia desde `/es/blog-boda-destino-costa-brava-musica-produccio.html` | En el registro de índice no disponible; la prueba en vivo sí mostró canonical propia y `index,follow` |
+| `/en/event-production-girona.html` | Rastreada: actualmente sin indexar | Último rastreo 11/07; sitemap y referencias desde páginas EN, CA y ES | En el registro de índice no disponible; la prueba en vivo sí mostró canonical propia y `index,follow` |
+
+La exportación es una instantánea: no debe seguir presentándose `/es/dj-fiestas-privadas-costa-brava.html` como excluida sin revisar la siguiente exportación. Cinco de los seis servicios siguen excluidos en el registro consultado. Para `/es/produccion-eventos-girona.html` y `/en/event-production-girona.html`, la prueba publicada del 14/12 las encontró disponibles y con canonical propia; eso no cambia por sí solo el estado del índice.
+
+### Resultado y trabajo pendiente de #99
+
+- No se solicitó indexación para ninguna URL ni se envió una petición masiva.
+- Se verificaron en vivo las cuatro páginas de servicio descubiertas y dos páginas de producción marcadas como rastreadas sin indexar.
+- Los recuentos de inlinks por URL siguen **desconocidos**: las páginas de referencia visibles en Inspección de URLs son pistas puntuales y no equivalen a un recuento completo.
+- Falta contrastar intención y contenido entre las versiones por idioma y comparar enlaces internos de las 10 páginas de servicio en una copia sincronizada con producción. El checkout local contiene cambios ajenos y no se usa como referencia.
+- Mantener #99 abierto hasta completar esas dos comprobaciones; después priorizar enlaces contextuales concretos y revisar el estado con una exportación posterior.
