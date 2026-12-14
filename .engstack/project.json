@@ -24,6 +24,22 @@
       "required": true,
       "timeout": 30,
       "cwd": "."
+    },
+    {
+      "name": "Saved quote panel toggle behavior",
+      "argv": ["node", "--test", "presupuestos/saved-quotes-toggle.test.mjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Quote editor JavaScript syntax",
+      "argv": ["node", "--check", "presupuestos/app.js"],
+      "kind": "static",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
     }
   ],
   "protected": [

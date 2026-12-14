@@ -17,6 +17,7 @@ import {
   serverTimestamp,
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { bindSavedQuotesToggle } from "./saved-quotes-toggle.mjs";
 
 const firebaseConfig = {
   projectId: "costa-brava-music-events-web",
@@ -519,6 +520,12 @@ const db = getFirestore(app, "cbme-quotes");
       console.error(error);
       setSaveStatus(error.code === "permission-denied" ? "No tienes permisos para cargar el histórico" : "No se ha podido cargar el histórico");
     }));
+    bindSavedQuotesToggle(
+      $("#toggleSavedQuotes"),
+      $("#savedQuotesContent"),
+      $("#savedQuotesToggleLabel"),
+      $(".saved-quotes-toggle-icon"),
+    );
     $("#quoteSearch").addEventListener("input", renderSavedQuotes);
     $("#printQuote").addEventListener("click", printQuote);
     window.addEventListener("afterprint", finishPrinting);

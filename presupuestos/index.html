@@ -48,18 +48,26 @@
           <div class="panel-heading">
             <div>
               <p class="panel-kicker">Archivo comercial</p>
-              <h2>Presupuestos guardados</h2>
+              <h2 id="savedQuotesHeading">Presupuestos guardados</h2>
             </div>
-            <button class="text-button" id="refreshQuotes" type="button">Actualizar</button>
+            <div class="panel-actions">
+              <button class="text-button saved-quotes-toggle" id="toggleSavedQuotes" type="button" aria-expanded="true" aria-controls="savedQuotesContent">
+                <span class="saved-quotes-toggle-icon" aria-hidden="true">▾</span>
+                <span id="savedQuotesToggleLabel">Minimizar</span>
+              </button>
+              <button class="text-button" id="refreshQuotes" type="button">Actualizar</button>
+            </div>
           </div>
-          <div class="quotes-summary" id="quotesSummary"></div>
-          <div class="history-controls">
-            <label class="search-field">
-              <span>Buscar</span>
-              <input id="quoteSearch" type="search" placeholder="Cliente, evento o número" />
-            </label>
+          <div class="saved-quotes-content" id="savedQuotesContent" aria-labelledby="savedQuotesHeading">
+            <div class="quotes-summary" id="quotesSummary"></div>
+            <div class="history-controls">
+              <label class="search-field">
+                <span>Buscar</span>
+                <input id="quoteSearch" type="search" placeholder="Cliente, evento o número" />
+              </label>
+            </div>
+            <div class="quotes-list" id="quotesList"></div>
           </div>
-          <div class="quotes-list" id="quotesList"></div>
         </section>
 
         <section class="panel">
