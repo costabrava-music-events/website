@@ -1,3 +1,4 @@
+
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
@@ -38,14 +39,15 @@ test("shows the Santa logo through January 6 and restores the original at the de
   const page = await openHomeAt("2027-01-06T23:59:30+01:00");
   try {
     const logo = page.locator('img[alt*="Costa Brava Music Events" i]').first();
-    const originalSrc = await logo.getAttribute("src");
-    assert.ok(originalSrc, "the home page should include the branded logo");
+    assert.ok(await logo.getAttribute("src"), "the home page should include the branded logo");
 
     await page.waitForFunction(() =>
       document.querySelector('img[alt*="Costa Brava Music Events" i]')
         ?.getAttribute("src")
         ?.endsWith("cbme-christmas-logo.png")
     );
+    const originalSrc = await logo.getAttribute("data-cbme-original-src");
+    assert.ok(originalSrc, "the seasonal script should retain the original logo source");
     assert.equal(await page.locator(".cbme-snowfall").count(), 1);
     assert.ok(await logo.evaluate((image) => image.complete && image.naturalWidth > 0));
 
