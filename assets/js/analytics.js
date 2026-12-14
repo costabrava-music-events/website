@@ -28,6 +28,8 @@
   });
 
   const ATTRIBUTION_STORAGE_KEY = "cbme_utm_attribution";
+  const LEAD_CONTEXT_STORAGE_KEY = "cbme_lead_context";
+  const LEAD_CONTEXT_MAX_AGE_MS = 60 * 60 * 1000;
   const CAMPAIGN_KEYS = [
     "utm_source",
     "utm_medium",
@@ -98,15 +100,6 @@
     return "201_plus";
   };
 
-  const isFormspreeForm = (form) => {
-    try {
-      const url = new URL(form.getAttribute("action") || "", window.location.href);
-      return url.hostname === "formspree.io" && url.pathname.startsWith("/f/");
-    } catch (_error) {
-      return false;
-    }
-  };
-
   const leadParams = (form) => {
     const data = new FormData(form);
     return {
@@ -122,12 +115,36 @@
     };
   };
 
-  const setFormStatus = (form, message) => {
-    const status = form.querySelector("[data-form-status]");
-    if (status) status.textContent = message;
+  const saveLeadContext = (link, ctaLocation) => {
+    try {
+      const target = new URL(link.getAttribute("href") || "", window.location.href);
+      if (target.hash !== "#contacto") return;
+      window.sessionStorage.setItem(LEAD_CONTEXT_STORAGE_KEY, JSON.stringify({
+        page_path: window.location.pathname,
+        cta_location: ctaLocation || "unknown",
+        captured_at: Date.now(),
+      }));
+    } catch (_error) {
+      // Contact flow remains available when session storage is disabled.
+    }
   };
 
-  const formMessage = (form, name, fallback) => form.dataset[`form${name}`] || fallback;
+  const consumeLeadContext = () => {
+    try {
+      const value = window.sessionStorage.getItem(LEAD_CONTEXT_STORAGE_KEY);
+      window.sessionStorage.removeItem(LEAD_CONTEXT_STORAGE_KEY);
+      if (!value) return {};
+      const context = JSON.parse(value);
+      if (!context || typeof context !== "object") return {};
+      if (Date.now() - Number(context.captured_at) > LEAD_CONTEXT_MAX_AGE_MS) return {};
+      return {
+        lead_source_path: typeof context.page_path === "string" ? context.page_path.slice(0, 200) : "unknown",
+        cta_location: typeof context.cta_location === "string" ? context.cta_location.slice(0, 60) : "unknown",
+      };
+    } catch (_error) {
+      return {};
+    }
+  };
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest("a[href]");
@@ -180,6 +197,7 @@
         contact_method: "form",
         cta_location: ctaLocation || "unknown",
       });
+      saveLeadContext(link, ctaLocation);
       return;
     }
 
@@ -193,45 +211,13 @@
     }
   });
 
-  document.addEventListener("submit", (event) => {
+  document.addEventListener("cbme:lead", (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
-    if (!isFormspreeForm(form)) return;
-    if (typeof window.fetch !== "function") return;
-    event.preventDefault();
-
-    if (form.dataset.formspreeSubmitting === "true") return;
-    form.dataset.formspreeSubmitting = "true";
-
-    const submitButton = form.querySelector("button[type='submit'], input[type='submit']");
-    const params = leadParams(form);
-    if (submitButton) submitButton.disabled = true;
-    form.setAttribute("aria-busy", "true");
-    setFormStatus(form, formMessage(form, "Sending", "Enviando..."));
-
-    const action = form.getAttribute("action") || "";
-    window.fetch(action, {
-      method: (form.getAttribute("method") || "POST").toUpperCase(),
-      body: new FormData(form),
-      headers: { Accept: "application/json" },
-    })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Formspree request failed: ${response.status}`);
-        form.reset();
-        setFormStatus(form, formMessage(form, "Success", "Gracias. Hemos recibido tu mensaje."));
-        try {
-          track("generate_lead", params);
-        } catch (_error) {
-          // A GA4 failure must not turn a successful Formspree submission into a retry.
-        }
-      })
-      .catch(() => {
-        setFormStatus(form, formMessage(form, "Error", "No se ha podido enviar el mensaje. Inténtalo de nuevo."));
-      })
-      .finally(() => {
-        delete form.dataset.formspreeSubmitting;
-        if (submitButton) submitButton.disabled = false;
-        form.removeAttribute("aria-busy");
-      });
+    track("generate_lead", {
+      ...leadParams(form),
+      ...consumeLeadContext(),
+      form_page_path: window.location.pathname,
+    });
   });
 })();
