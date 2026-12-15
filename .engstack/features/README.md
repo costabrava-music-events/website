@@ -13,3 +13,10 @@
 - Public routes: `/es/dj-bodas-costa-brava.html`, `/ca/dj-bodas-costa-brava.html`, `/en/dj-bodas-costa-brava.html`.
 - The primary request-proposal CTA targets the matching home contact section and is tagged `wedding-service` for GA4 attribution.
 - The contact-form test checks locale-specific CTA routing and attribution.
+
+## Presupuestos: plegar el panel de presupuestos guardados
+
+- Internal route: `/presupuestos/`; the panel heading stays visible while its summary, search field and saved-quote list are folded.
+- The control is keyboard operable and keeps `aria-expanded` synchronized with the panel. Folding changes only visibility and does not change the selected quote or form state.
+- Reproducible check: `.engstack/project.json` runs `node --test presupuestos/saved-quotes-toggle.test.mjs` and checks `presupuestos/app.js` syntax.
+- The local editor is protected by Google sign-in. The browser check reached that gate; no authenticated interaction was performed. The unit test checks toggle behavior without loading quote data.
