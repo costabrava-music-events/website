@@ -2,6 +2,14 @@
   "version": 1,
   "checks": [
     {
+      "name": "Private events trifold credentials",
+      "argv": ["python3", "scripts/print/verify_trifold_credentials.py"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
       "name": "Canonical public links",
       "argv": ["python3", "scripts/audit_canonical_links.py"],
       "kind": "test",

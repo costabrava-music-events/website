@@ -36,7 +36,13 @@ struct Palette {
 
 let fm = FileManager.default
 let cwd = URL(fileURLWithPath: fm.currentDirectoryPath)
-let outputDir = cwd.appendingPathComponent("assets/print", isDirectory: true)
+// Set CBME_TRIFOLD_OUTPUT_DIR to keep review files outside the repository.
+let outputDir: URL = {
+    guard let path = ProcessInfo.processInfo.environment["CBME_TRIFOLD_OUTPUT_DIR"], !path.isEmpty else {
+        return cwd.appendingPathComponent("assets/print", isDirectory: true)
+    }
+    return URL(fileURLWithPath: path, isDirectory: true)
+}()
 let logoURL = cwd.appendingPathComponent("assets/img/logo-hero-white-text.png")
 
 /// Uso: `swift generate_trifold_private_events.swift` (imagen por defecto)
@@ -71,12 +77,16 @@ let brand = "Costa Brava Music Events"
 let title = "Tu partner de confianza\npara tu evento"
 let subtitle = "Música, sonido e iluminación para villas, terrazas, jardines y celebraciones con personalidad."
 let contactCopy = "Cuéntanos la fecha, el espacio y el tipo de evento. Te preparamos una propuesta clara, elegante y adaptada al ambiente que buscas."
-let web = "www.costabravamusicevents.com"
+let web = "costabravamusicevents.com"
 let instagram = "@costabrava_music_events"
 let email = "info@costabravamusicevents.com"
 let phone1 = "687 962 905"
 let phone2 = "619 840 206"
-let qrURL = "https://www.costabravamusicevents.com"
+let qrURL = "https://costabravamusicevents.com/"
+let references = [
+    "FC Barcelona", "Cap Sa Sal", "Can Marc", "Ruïna", "Lincoln",
+    "Venteo Platja d'Aro", "Bellport", "El Pirata Palamós", "Ajuntament de Palamós"
+]
 
 func font(_ name: String, size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
     NSFont(name: name, size: size) ?? NSFont.systemFont(ofSize: size, weight: weight)
@@ -255,7 +265,8 @@ func drawPill(_ text: String, origin: CGPoint, dark: Bool = false) {
     attr.draw(in: CGRect(x: rect.minX + 9, y: rect.minY + 4, width: size.width, height: size.height))
 }
 
-func drawCompactPill(_ text: String, origin: CGPoint, dark: Bool = false) {
+@discardableResult
+func drawCompactPill(_ text: String, origin: CGPoint, dark: Bool = false) -> CGFloat {
     let attrs: [NSAttributedString.Key: Any] = [
         .font: font("Avenir Next Demi Bold", size: 9.2),
         .foregroundColor: dark ? NSColor.white : Palette.navy
@@ -265,6 +276,7 @@ func drawCompactPill(_ text: String, origin: CGPoint, dark: Bool = false) {
     let rect = CGRect(x: origin.x, y: origin.y, width: size.width + 14, height: 22)
     fillRoundedRect(rect, radius: 11, color: (dark ? Palette.cyan.withAlphaComponent(0.18) : Palette.mist))
     attr.draw(in: CGRect(x: rect.minX + 7, y: rect.minY + 4, width: size.width, height: size.height))
+    return rect.width
 }
 
 func drawOutside(_ ctx: CGContext) {
@@ -358,7 +370,7 @@ func drawOutside(_ ctx: CGContext) {
 
     drawText("TRAYECTORIA", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 10, width: middleContent.width, height: 12), attributes: middleLabelAttrs)
     drawText("Experiencia en eventos", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 96, width: middleContent.width, height: 28), attributes: middleTitleAttrs)
-    drawText("Con más de una década organizando eventos musicales, en Costa Brava Music Events combinamos solvencia técnica impecable y criterio musical exigente.", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 168, width: middleContent.width, height: 78), attributes: middleBodyAttrs)
+    drawText("En Costa Brava Music Events coordinamos la música, el sonido y la iluminación para cada evento, desde la propuesta hasta la ejecución.", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 168, width: middleContent.width, height: 78), attributes: middleBodyAttrs)
 
     let refLabelAttrs: [NSAttributedString.Key: Any] = [
         .font: font("Avenir Next Demi Bold", size: 8.4),
@@ -366,17 +378,14 @@ func drawOutside(_ ctx: CGContext) {
         .kern: 1.6
     ]
     drawText("REFERENCIAS", in: CGRect(x: middleContent.minX, y: middleContent.minY + 336, width: middleContent.width, height: 12), attributes: refLabelAttrs)
-    drawCompactPill("FC Barcelona", origin: CGPoint(x: middleContent.minX, y: middleContent.minY + 308), dark: true)
-    drawCompactPill("Sea Sea Club", origin: CGPoint(x: middleContent.minX + 88, y: middleContent.minY + 308), dark: true)
-    drawCompactPill("Red Fish", origin: CGPoint(x: middleContent.minX, y: middleContent.minY + 282), dark: true)
-    drawCompactPill("BCN en las Alturas", origin: CGPoint(x: middleContent.minX + 66, y: middleContent.minY + 282), dark: true)
-    drawCompactPill("Can Marc", origin: CGPoint(x: middleContent.minX, y: middleContent.minY + 256), dark: true)
-    drawCompactPill("Cap Sa Sal", origin: CGPoint(x: middleContent.minX + 66, y: middleContent.minY + 256), dark: true)
-    drawCompactPill("La Ruïna", origin: CGPoint(x: middleContent.minX + 132, y: middleContent.minY + 256), dark: true)
-    drawCompactPill("Lincoln", origin: CGPoint(x: middleContent.minX, y: middleContent.minY + 230), dark: true)
-    drawCompactPill("Venteo Platja d'Aro", origin: CGPoint(x: middleContent.minX + 58, y: middleContent.minY + 230), dark: true)
-    drawCompactPill("Bellport", origin: CGPoint(x: middleContent.minX, y: middleContent.minY + 204), dark: true)
-    drawCompactPill("Ajuntament de Palamós", origin: CGPoint(x: middleContent.minX + 66, y: middleContent.minY + 204), dark: true)
+    let referenceRows = [[0, 1], [2, 3, 4], [5, 6], [7], [8]]
+    for (rowIndex, indices) in referenceRows.enumerated() {
+        var x = middleContent.minX
+        let y = middleContent.minY + 308 - CGFloat(rowIndex) * 26
+        for index in indices {
+            x += drawCompactPill(references[index], origin: CGPoint(x: x, y: y), dark: true) + 6
+        }
+    }
 
     let rightLabelAttrs: [NSAttributedString.Key: Any] = [
         .font: font("Avenir Next Heavy", size: 9.2),
@@ -387,11 +396,6 @@ func drawOutside(_ ctx: CGContext) {
         .font: font("Avenir Next Heavy", size: 20.5),
         .foregroundColor: NSColor.white,
         .paragraphStyle: paragraph(alignment: .left, lineSpacing: 1.8, minimumLineHeight: 22)
-    ]
-    let rightBodyAttrs: [NSAttributedString.Key: Any] = [
-        .font: font("Avenir Next Medium", size: 10.6),
-        .foregroundColor: NSColor.white.withAlphaComponent(0.84),
-        .paragraphStyle: paragraph(alignment: .left, lineSpacing: 2)
     ]
 
     let logoSize: CGFloat = 214
@@ -457,8 +461,8 @@ func drawInside(_ ctx: CGContext) {
     ]
 
     drawText("QUÉ APORTAMOS", in: CGRect(x: left.minX, y: left.maxY - 16, width: left.width, height: 12), attributes: smallLabelAttrs)
-    drawText("Oficio, lectura de sala y criterio de evento", in: CGRect(x: left.minX, y: left.maxY - 78, width: left.width, height: 56), attributes: sectionTitleAttrs)
-    drawText("Llevamos al evento la experiencia de haber trabajado en celebraciones privadas, venues, clubs y espacios institucionales donde la ejecución tiene que salir bien de verdad.", in: CGRect(x: left.minX, y: left.maxY - 150, width: left.width, height: 74), attributes: [
+    drawText("Música y producción para cada espacio", in: CGRect(x: left.minX, y: left.maxY - 78, width: left.width, height: 56), attributes: sectionTitleAttrs)
+    drawText("En CBME adaptamos la propuesta musical y técnica al espacio, al horario y al desarrollo de cada celebración.", in: CGRect(x: left.minX, y: left.maxY - 150, width: left.width, height: 74), attributes: [
         .font: font("Avenir Next Medium", size: 10.1),
         .foregroundColor: Palette.slate,
         .paragraphStyle: paragraph(alignment: .left, lineSpacing: 2)
@@ -466,8 +470,8 @@ func drawInside(_ ctx: CGContext) {
 
     drawBulletRow(symbol: "01", title: "Dirección musical personalizada", text: "Adaptamos el recorrido musical al tono del evento, al espacio y al tipo de invitados.", rect: CGRect(x: left.minX, y: left.maxY - 228, width: left.width, height: 60))
     drawBulletRow(symbol: "02", title: "Solvencia técnica", text: "Sonido, niveles y ejecución pensados para que todo funcione con limpieza y seguridad.", rect: CGRect(x: left.minX, y: left.maxY - 298, width: left.width, height: 54))
-    drawBulletRow(symbol: "03", title: "Experiencia en venues reales", text: "Trabajar en espacios exigentes da criterio para resolver con calma y leer el momento.", rect: CGRect(x: left.minX, y: left.maxY - 368, width: left.width, height: 54))
-    drawBulletRow(symbol: "04", title: "Visión de conjunto", text: "Nos coordinamos con venue y proveedores para que la música acompañe el evento.", rect: CGRect(x: left.minX, y: left.maxY - 438, width: left.width, height: 54))
+    drawBulletRow(symbol: "03", title: "Experiencia en distintos espacios", text: "Planificamos la instalación y la música según las características del espacio.", rect: CGRect(x: left.minX, y: left.maxY - 368, width: left.width, height: 54))
+    drawBulletRow(symbol: "04", title: "Visión de conjunto", text: "Nos coordinamos con el espacio y los proveedores para acompañar cada momento.", rect: CGRect(x: left.minX, y: left.maxY - 438, width: left.width, height: 54))
 
     let darkLabelAttrs: [NSAttributedString.Key: Any] = [
         .font: font("Avenir Next Demi Bold", size: 8.4),
@@ -478,22 +482,17 @@ func drawInside(_ ctx: CGContext) {
         .font: font("Avenir Next Heavy", size: 17.8),
         .foregroundColor: NSColor.white
     ]
-    let darkBodyAttrs: [NSAttributedString.Key: Any] = [
-        .font: font("Avenir Next Medium", size: 10.0),
-        .foregroundColor: NSColor.white.withAlphaComponent(0.82),
-        .paragraphStyle: paragraph(alignment: .left, lineSpacing: 2)
-    ]
 
-    drawText("REFERENCIAS", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 4, width: middleContent.width, height: 12), attributes: darkLabelAttrs)
-    drawText("Espacios y eventos que dan contexto al proyecto", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 86, width: middleContent.width, height: 70), attributes: darkTitleAttrs)
+    drawText("EL PROCESO", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 4, width: middleContent.width, height: 12), attributes: darkLabelAttrs)
+    drawText("De la propuesta al evento", in: CGRect(x: middleContent.minX, y: middleContent.maxY - 86, width: middleContent.width, height: 70), attributes: darkTitleAttrs)
     let stageCardWidth = middleContent.width
     let stage1 = CGRect(x: middleContent.minX, y: middleContent.maxY - 208, width: stageCardWidth, height: 74)
     let stage2 = CGRect(x: middleContent.minX, y: middleContent.maxY - 290, width: stageCardWidth, height: 74)
     let stage3 = CGRect(x: middleContent.minX, y: middleContent.maxY - 380, width: stageCardWidth, height: 84)
 
-    drawStageCard(symbol: "A", title: "Gran formato y corporativo", text: "FC Barcelona aporta coordinación y técnica en máxima exigencia.", rect: stage1)
-    drawStageCard(symbol: "B", title: "Celebración privada y venue", text: "Cap Sa Sal, Can Marc y Bellport conectan con bodas y eventos cuidados.", rect: stage2)
-    drawStageCard(symbol: "C", title: "Nightlife y acto público", text: "Lincoln, Venteo, Red Fish, Sea Sea Club y Ajuntament de Palamós muestran versatilidad.", rect: stage3)
+    drawStageCard(symbol: "A", title: "Dirección musical", text: "Seleccionamos la música según el ambiente y el desarrollo del evento.", rect: stage1)
+    drawStageCard(symbol: "B", title: "Sonido e iluminación", text: "Preparamos el montaje técnico según el espacio y las necesidades del evento.", rect: stage2)
+    drawStageCard(symbol: "C", title: "Coordinación", text: "Acordamos horarios y detalles con el espacio y el resto de proveedores.", rect: stage3)
 
     let rightTitleAttrs: [NSAttributedString.Key: Any] = [
         .font: font("Avenir Next Heavy", size: 16.2),
@@ -501,21 +500,10 @@ func drawInside(_ ctx: CGContext) {
     ]
 
     drawText("ESPACIOS DESTACADOS", in: CGRect(x: right.minX, y: right.maxY - 16, width: right.width, height: 12), attributes: smallLabelAttrs)
-    drawText("Referencias que ayudan a situar el proyecto", in: CGRect(x: right.minX, y: right.maxY - 76, width: right.width, height: 48), attributes: rightTitleAttrs)
+    drawText("Referencias de CBME", in: CGRect(x: right.minX, y: right.maxY - 76, width: right.width, height: 48), attributes: rightTitleAttrs)
 
-    let idealItems = [
-        "FC Barcelona · entorno corporativo y técnico",
-        "Red Fish y Sea Sea Club · eventos corporativos y celebraciones privadas",
-        "Can Marc · bodas y aniversarios",
-        "Cap Sa Sal y Bellport · vermuts y tardeos",
-        "La Ruïna y Lincoln · nightlife con lectura de pista",
-        "BCN en las Alturas · markets con DJ's y música en directo",
-        "Venteo Platja d'Aro · energía Costa Brava",
-        "Ajuntament de Palamós · acto público y contexto institucional"
-    ]
-
-    for (index, item) in idealItems.enumerated() {
-        drawBulletListItem(item, rect: CGRect(x: right.minX, y: right.maxY - 110 - CGFloat(index) * 32, width: right.width, height: 28))
+    for (index, item) in references.enumerated() {
+        drawBulletListItem(item, rect: CGRect(x: right.minX, y: right.maxY - 110 - CGFloat(index) * 29, width: right.width, height: 26))
     }
 
     let ctaCard = CGRect(x: right.minX, y: right.minY + 8, width: right.width, height: 122)
@@ -523,7 +511,7 @@ func drawInside(_ ctx: CGContext) {
     fillRoundedRect(ctaCard, radius: 20, color: ctaFill)
     strokeRoundedRect(ctaCard, radius: 20, color: Palette.slate.withAlphaComponent(0.34), lineWidth: 1.2)
 
-    drawText("Pide propuesta personalizada", in: CGRect(x: ctaCard.minX + 16, y: ctaCard.maxY - 32, width: ctaCard.width - 32, height: 22), attributes: [
+    drawText("Pide propuesta", in: CGRect(x: ctaCard.minX + 16, y: ctaCard.maxY - 32, width: ctaCard.width - 32, height: 22), attributes: [
         .font: font("Avenir Next Heavy", size: 16),
         .foregroundColor: Palette.navy
     ])
