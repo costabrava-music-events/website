@@ -88,11 +88,13 @@ function initializeSite(fetchImpl, language = "en", storage = new Map()) {
   for (const name of Object.keys(listeners)) delete listeners[name];
   const window = {
     location: {
+      origin: "https://costabravamusicevents.com",
       hostname: "costabravamusicevents.com",
       pathname: "/",
       search: "",
       href: "https://costabravamusicevents.com/",
     },
+    localStorage: { getItem: () => "granted" },
     sessionStorage: {
       getItem: (key) => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),

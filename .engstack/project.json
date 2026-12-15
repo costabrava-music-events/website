@@ -2,6 +2,14 @@
   "version": 1,
   "checks": [
     {
+      "name": "Analytics consent behavior",
+      "argv": ["node", "--test", "tests/analytics-consent.test.cjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
       "name": "Private events trifold credentials",
       "argv": ["python3", "scripts/print/verify_trifold_credentials.py"],
       "kind": "test",

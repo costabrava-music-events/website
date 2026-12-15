@@ -44,3 +44,10 @@
 - El generador presenta la experiencia de Costa Brava Music Events y utiliza una única lista de nueve referencias en ambas caras.
 - `python3 scripts/print/verify_trifold_credentials.py` comprueba la lista y la ausencia de referencias retiradas.
 - En macOS, ejecutar el generador Swift desde la raíz y revisar visualmente ambas caras. `CBME_TRIFOLD_OUTPUT_DIR` permite guardar las pruebas fuera del sitio. La verificación de texto no comprueba el acabado de impresión.
+
+## Preferencias de analítica
+
+- Las páginas públicas cargan GA4 únicamente tras aceptar la analítica. La preferencia se guarda en el navegador y puede cambiarse desde el pie de página.
+- Rechazar o revocar detiene los eventos propios y elimina la atribución de sesión y las cookies de GA accesibles. El formulario de contacto sigue enviándose a Formspree.
+- `node --test tests/analytics-consent.test.cjs` comprueba la carga y los estados iniciales. `node --test tests/contact-form.e2e.test.cjs` verifica elección, revocación y contacto con red simulada.
+- La información completa del responsable y la configuración externa siguen pendientes de validación.

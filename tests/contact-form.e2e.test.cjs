@@ -21,11 +21,16 @@ after(async () => {
   if (browser) await browser.close();
 });
 
-async function openHomeWithFormspreeResponse(status) {
+async function openHomeWithFormspreeResponse(status, { preconsent = true } = {}) {
   const page = await browser.newPage();
   const requests = [];
+  const externalRequests = [];
+  if (preconsent) await page.addInitScript(() => {
+    try { localStorage.setItem("cbme_analytics_consent_v1", "granted"); } catch (_error) {}
+  });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
+    if (url.protocol === "https:") externalRequests.push(url.href);
     if (url.protocol === "file:") {
       await route.continue();
       return;
@@ -59,7 +64,7 @@ async function openHomeWithFormspreeResponse(status) {
     await route.abort();
   });
   await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
-  return { page, requests };
+  return { page, requests, externalRequests };
 }
 
 async function fillRequiredAndOptionalFields(page) {
@@ -164,6 +169,61 @@ test("keeps optional event details inside the contact form on desktop and mobile
       assert.equal(layout.controls.length, 5);
       assert.ok(layout.controls.every((control) => control.left >= layout.panel.left - 1 && control.right <= layout.panel.right + 1), viewport.name + ": event fields should stay inside the panel");
       assert.ok(layout.scrollWidth <= layout.clientWidth + 1, viewport.name + ": panel should not overflow horizontally");
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("keeps analytics off until consent, and sends contact forms after rejection", async () => {
+  const { page, requests, externalRequests } = await openHomeWithFormspreeResponse(200, { preconsent: false });
+  try {
+    await page.getByRole("button", { name: "Rechazar analítica" }).click();
+    assert.equal(await page.evaluate(() => Boolean(window.dataLayer)), false);
+    await fillRequiredAndOptionalFields(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await page.waitForFunction(() => document.querySelector("[data-form-status]")?.textContent === "Gracias. Hemos recibido tu mensaje.");
+    assert.equal(requests.length, 1);
+    assert.equal(externalRequests.some((url) => url.includes("googletagmanager.com/gtag")), false);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("cbme_utm_attribution")), null);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    assert.equal(await page.getByRole("button", { name: "Rechazar analítica" }).count(), 0);
+    assert.equal(await page.evaluate(() => Boolean(window.dataLayer)), false);
+  } finally {
+    await page.close();
+  }
+});
+
+test("supports analytics consent, settings and revocation without reloading the form", async () => {
+  const { page, externalRequests } = await openHomeWithFormspreeResponse(200, { preconsent: false });
+  try {
+    await page.getByRole("button", { name: "Aceptar analítica" }).click();
+    await page.waitForFunction(() => Boolean(window.dataLayer));
+    assert.equal(await page.evaluate(() => localStorage.getItem("cbme_analytics_consent_v1")), "granted");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("cbme_utm_attribution") !== null), true);
+    await page.locator(".cbme-consent-settings").click();
+    await page.getByRole("checkbox", { name: "Permitir Google Analytics" }).uncheck();
+    await page.getByRole("button", { name: "Guardar preferencias" }).click();
+    assert.equal(await page.evaluate(() => window["ga-disable-G-3LVTS738CB"]), true);
+    assert.equal(await page.evaluate(() => localStorage.getItem("cbme_analytics_consent_v1")), "denied");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("cbme_utm_attribution")), null);
+    assert.ok(externalRequests.some((url) => url.includes("googletagmanager.com/gtag")));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    assert.equal(await page.evaluate(() => Boolean(window.dataLayer)), false);
+  } finally {
+    await page.close();
+  }
+});
+
+test("offers localized analytics preferences and can configure before choosing", async () => {
+  const { page } = await openHomeWithFormspreeResponse(200, { preconsent: false });
+  try {
+    await page.getByRole("button", { name: "Configurar" }).click();
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    assert.equal(await page.getByRole("button", { name: "Aceptar analítica" }).isVisible(), true);
+    for (const [locale, label] of [["ca", "Rebutjar analítica"], ["en", "Reject analytics"]]) {
+      await page.goto(pathToFileURL(path.join(root, locale, "index.html")).href, { waitUntil: "domcontentloaded" });
+      assert.equal(await page.getByRole("button", { name: label }).isVisible(), true);
     }
   } finally {
     await page.close();

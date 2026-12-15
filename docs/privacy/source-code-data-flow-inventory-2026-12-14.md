@@ -44,3 +44,13 @@ La primera capa deberá ofrecer aceptar y rechazar con visibilidad equivalente, 
 ### Información aún sin validar
 
 La consola de GA4 no valida la configuración de Formspree/Firebase ni su conservación de datos; tampoco se inspeccionó el almacenamiento efectivo del navegador en una sesión limpia. Antes de publicar un aviso legal completo faltan, como mínimo, la identidad y dirección del responsable, el email de privacidad, los plazos aplicables a las consultas recibidas, la información de privacidad/cookies de Formspree y la confirmación de los terceros usados en producción. No se inventan esos datos ni se cambia la configuración de proveedor en esta revisión.
+
+## Cambio técnico del 15/12/2026
+
+El inventario anterior describe el estado revisado el 14/12. El código ahora espera una elección afirmativa antes de cargar GA4 o guardar atribución. La preferencia se conserva en `localStorage` y se puede modificar desde el pie de página. Al revocarla se desactivan los eventos propios y se eliminan las claves de sesión y las cookies de GA accesibles. La configuración de código desactiva Google Signals y la personalización publicitaria.
+
+El formulario conserva su envío independiente. Las pruebas locales simulan las respuestas de red y no validan la recepción en producción. Siguen pendientes los datos del responsable, el aviso completo y la revisión de las consolas y terceros indicados arriba.
+
+Los parámetros de campaña se limitan a identificadores breves y se descartan valores con secuencias numéricas largas. La configuración de GA4 recibe los identificadores aceptados para atribución. La URL de página omite la consulta y el referente externo se limita al origen. Los eventos de contacto dejan de incluir el número o la dirección del enlace.
+
+La implementación sigue los comandos de consentimiento y la desactivación de Analytics descritos en la [documentación de Google](https://developers.google.com/tag-platform/security/guides/consent) y sus [ajustes de privacidad](https://developers.google.com/tag-platform/security/guides/privacy). La verificación con una etiqueta real y la configuración externa sigue pendiente.
