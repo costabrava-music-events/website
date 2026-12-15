@@ -1,0 +1,80 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "../assets/js/analytics.js"), "utf8");
+
+function runWithPreference(preference, search = "", referrer = "") {
+  const calls = [];
+  const window = {
+    location: { hostname: "costabravamusicevents.com", origin: "https://costabravamusicevents.com", pathname: "/", search },
+    localStorage: { getItem: () => preference },
+    sessionStorage: {
+      getItem: (key) => { calls.push(["read", key]); return null; },
+      setItem: (key, value) => calls.push(["write", key, value]),
+      removeItem: (key) => calls.push(["remove", key]),
+    },
+  };
+  const document = {
+    documentElement: { lang: "es" },
+    cookie: "",
+    referrer,
+    head: { appendChild: (element) => calls.push(["script", element.src]) },
+    createElement: () => ({}),
+    addEventListener: (name, listener) => { if (name === "click") calls.push(["click-listener", listener]); },
+  };
+  vm.runInNewContext(source, { window, document, URL, URLSearchParams, Date });
+  return { calls, window };
+}
+
+test("does not load analytics or read attribution before consent", () => {
+  for (const preference of [null, "denied", "invalid"]) {
+    const { calls, window } = runWithPreference(preference);
+    assert.equal(window["ga-disable-G-3LVTS738CB"], true);
+    assert.equal(window.dataLayer, undefined);
+    assert.equal(calls.some(([type]) => ["script", "read", "write"].includes(type)), false);
+  }
+});
+
+test("loads analytics only after a stored grant with advertising denied", () => {
+  const { calls, window } = runWithPreference("granted");
+  assert.equal(window["ga-disable-G-3LVTS738CB"], false);
+  assert.equal(calls.filter(([type]) => type === "script").length, 1);
+  const commands = window.dataLayer.map((args) => Array.from(args));
+  assert.equal(commands[0][0], "consent");
+  assert.equal(commands[0][2].analytics_storage, "denied");
+  assert.equal(commands[1][2].analytics_storage, "granted");
+  assert.equal(commands[1][2].ad_storage, "denied");
+  assert.equal(commands.find(([type]) => type === "config")[2].allow_google_signals, false);
+});
+
+test("keeps safe campaign attribution and rejects email and phone values", () => {
+  const { calls, window } = runWithPreference("granted", "?utm_source=alice%40example.com&utm_medium=organic&utm_campaign=summer_2027&utm_content=34687962905");
+  const config = window.dataLayer.map((args) => Array.from(args)).find(([type]) => type === "config")[2];
+  assert.equal(config.campaign_medium, "organic");
+  assert.equal(config.campaign_name, "summer_2027");
+  assert.equal(config.campaign_source, undefined);
+  assert.equal(config.campaign_content, undefined);
+  const stored = JSON.parse(calls.find(([type]) => type === "write")[2]);
+  assert.equal(stored.utm_source, undefined);
+  assert.equal(stored.utm_content, undefined);
+});
+
+test("sanitizes referrers and omits link text and URLs from contact events", () => {
+  const { calls, window } = runWithPreference("granted", "", "https://example.test/private?email=alice@example.test#section");
+  const config = window.dataLayer.map((args) => Array.from(args)).find(([type]) => type === "config")[2];
+  assert.equal(config.page_referrer, "https://example.test");
+  const click = calls.find(([type]) => type === "click-listener")[1];
+  for (const href of ["#contacto", "mailto:info@example.test", "tel:+34123456789", "https://instagram.com/example"]) {
+    const link = { getAttribute: (name) => name === "href" ? href : "", textContent: "Private label" };
+    click({ target: { closest: () => link } });
+  }
+  const events = window.dataLayer.map((args) => Array.from(args)).filter(([type]) => type === "event");
+  assert.equal(events.length, 4);
+  for (const [, , params] of events) {
+    assert.equal(params.link_url, undefined);
+    assert.equal(params.link_text, undefined);
+  }
+});
