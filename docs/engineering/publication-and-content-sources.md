@@ -1,36 +1,21 @@
 # Publicación y fuentes de contenido
 
-Revisión del árbol del repositorio en `ffcbadfad9c62e1b13747fd33f1a33c2357dd003` (14/12/2026).
+Revisión de publicación y fuentes del sitio, 15/12/2026.
 
-## Publicación: evidencia disponible
+## Publicación
 
-El repositorio no permite confirmar qué proveedor publica el sitio ni qué revisión está desplegada:
+La API de GitHub Pages confirma el proveedor activo. El sitio se publica desde `main` y la raíz `/` en modo legacy. El dominio público es `https://costabravamusicevents.com/`.
 
-- `.github/workflows/tests.yml` ejecuta pruebas en `pull_request` y en `push` a `main`; no contiene pasos de publicación.
-- `firebase.json` configura Firestore y Authentication, pero no incluye `hosting`.
-- `.firebaserc` identifica el proyecto Firebase, pero no demuestra que Firebase Hosting publique el sitio.
-- No se encontró un workflow de GitHub Pages ni un archivo de configuración de otro proveedor.
-- El README anterior describía cómo configurar GitHub Pages; era una guía, no evidencia de la configuración activa.
+El último build comprobado estaba en estado `built` para [302e9a9](https://github.com/costabrava-music-events/website/commit/302e9a9747a74e09a4e31f70069caab3bbe22daf), actualizado el 15/12/2026 a las 09:06 UTC. Para verificar una publicación posterior, consultar `gh api repos/costabrava-music-events/website/pages` y `gh api repos/costabrava-music-events/website/pages/builds/latest`.
 
-El código fuente vive en la raíz: `index.html`, `contact.html`, directorios `ca/`, `en/` y `es/`, y `assets/`. Esto describe la estructura del repositorio, no confirma el directorio que sirve el proveedor.
-
-Para cerrar esta verificación, registrar desde el panel del proveedor:
-
-1. proveedor y proyecto/sitio;
-2. rama y directorio de publicación o comando de build;
-3. identificador de despliegue y SHA desplegado;
-4. fecha de consulta y URL del registro del proveedor.
-
-No se atribuye aquí `main` ni `/` al despliegue porque el panel de publicación no estaba disponible durante esta revisión.
+El workflow `.github/workflows/tests.yml` ejecuta pruebas en pull requests y pushes a `main`. `firebase.json` configura Firestore y autenticación para presupuestos, sin Firebase Hosting.
 
 ## Generadores y archivos fuente
 
-- `package.json` contiene comandos de prueba, pero no de build, generación de páginas ni publicación.
-- `assets/css/tailwind.css` está versionado y lo enlazan las páginas; `assets/css/tailwind.input.css` es el archivo de entrada visible. No hay dependencia de Tailwind ni compilador declarado en `package.json`.
-- Las páginas de cada idioma son HTML estático independiente. La traducción interactiva de la portada está también en `assets/js/main.js`.
-- Las páginas publican su propio `title`, descripción, canonical y hreflang. `sitemap.xml` mantiene el inventario de URLs y sus alternativas; no genera los metadatos de cada documento.
-- Los cuatro formularios de `index.html`, `ca/index.html`, `en/index.html` y `contact.html` repiten el marcado y textos. `assets/js/main.js` contiene parte del vocabulario compartido que se usa al cambiar el idioma; el HTML de cada página sigue siendo el contenido inicial y la versión que funciona sin JavaScript.
-- No se encontró un generador que sincronice estas copias. Por ahora, el HTML de cada URL es fuente de verdad para su contenido visible y metadatos; `sitemap.xml` lo es para el inventario de URLs; `assets/js/main.js` lo es para las cadenas de cambio de idioma. Al editar un formulario, hay que revisar los cuatro documentos; al editar una equivalencia de portada, revisar las tres portadas y el sitemap.
+- `package.json` contiene pruebas, sin comandos de build o publicación. `assets/css/tailwind.css` está versionado y `assets/css/tailwind.input.css` es su entrada visible.
+- `content/contact-form.json` define campos, opciones, rutas de formularios y textos ES/CA/EN. Ejecutar `python3 scripts/sync_contact_content.py --write` para actualizar las cadenas estáticas y el JavaScript de traducción. Sin `--write` se comprueba la sincronización y la estructura de los cuatro formularios.
+- `sitemap.xml` mantiene las URLs y equivalencias de idioma. Los metadatos de cada página se mantienen en su HTML y se contrastan con `python3 docs/seo/verify_public_site.py`.
+- El HTML generado del formulario funciona sin JavaScript. Al cambiar una equivalencia de portada, revisar las tres portadas y el sitemap.
 
 ## `contact.html`
 

@@ -47,9 +47,11 @@
  * Swipers (autoplay respects reduced motion and can be toggled by the visitor).
  */
 (() => {
-  if (typeof Swiper === "undefined") return;
+  if (typeof Swiper === "undefined" || !window.CBMECarouselMotion) return;
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  let storage;
+  try { storage = window.localStorage; } catch { /* Storage is optional. */ }
   const breakpoints = {
     640: { slidesPerView: 2.0, spaceBetween: 16 },
     1024: { slidesPerView: 3.0, spaceBetween: 18 },
@@ -61,34 +63,18 @@
     if (!el) return;
 
     const autoplayOptions = options.autoplay;
+    const enabled = window.CBMECarouselMotion.initialEnabled(Boolean(reducedMotion?.matches), storage, el.id);
     const swiper = new Swiper(el, {
       ...options,
       keyboard: { enabled: true, onlyInViewport: true, pageUpDown: false },
       autoplay: {
         ...autoplayOptions,
-        enabled: !reducedMotion.matches,
+        enabled,
       },
     });
     const button = el.parentElement.querySelector("[data-swiper-toggle]");
 
-    const setAutoplay = (enabled) => {
-      if (enabled) {
-        swiper.params.autoplay.enabled = true;
-        swiper.autoplay.start();
-      } else {
-        swiper.autoplay.stop();
-      }
-      button?.setAttribute("aria-pressed", String(enabled));
-    };
-
-    button?.addEventListener("click", () => {
-      setAutoplay(button.getAttribute("aria-pressed") !== "true");
-    });
-
-    reducedMotion.addEventListener?.("change", (event) => {
-      if (event.matches) setAutoplay(false);
-    });
-    button?.setAttribute("aria-pressed", String(!reducedMotion.matches));
+    window.CBMECarouselMotion.bindMotion({ swiper, button, media: reducedMotion, storage, id: el.id, enabled });
   };
 
   initialize(".js-gallery-swiper", {
@@ -214,6 +200,7 @@ window.cbmeApp = function cbmeApp() {
 
   const translations = {
     es: {
+      ...(window.CBME_CONTACT_COPY?.es || {}),
       page_title: "DJ, música y sonido para eventos en Costa Brava | CBME",
       meta_description: "DJ, música en vivo, sonido e iluminación para bodas y eventos privados en Costa Brava y Girona. Producción técnica y musical a medida.",
       meta_og_title: "DJ, música y sonido para eventos en Costa Brava | CBME",
@@ -293,26 +280,6 @@ window.cbmeApp = function cbmeApp() {
       contact_email: "Email",
       contact_phone: "Teléfono de contacto",
       contact_whatsapp: "Contactar por WhatsApp",
-      form_title: "Envíanos un mensaje",
-      form_note: "Respondemos normalmente en menos de 24 horas laborables.",
-      form_name: "Nombre",
-      form_email: "Email",
-      form_phone: "Teléfono",
-      form_location: "Ubicación del evento",
-      form_date: "Fecha del evento",
-      form_guests: "Número de invitados",
-      form_event_type: "Tipo de evento",
-      event_wedding: "Boda",
-      event_private: "Evento privado",
-      event_anniversary: "Aniversario",
-      event_fiesta: "Fiesta mayor",
-      event_select: "Selecciona un tipo de evento",
-      event_corporate: "Evento corporativo",
-      event_other: "Otro",
-      form_message: "Mensaje",
-      form_optional_details: "Añadir datos del evento (opcional; ayuda a ajustar el presupuesto)",
-      form_submit: "Enviar",
-      form_privacy: "Usaremos tus datos solo para responder a tu solicitud.",
       footer_local_guides: "Guías locales",
       footer_blog: "Blog",
       footer_contact_page: "Contacto",
@@ -322,6 +289,7 @@ window.cbmeApp = function cbmeApp() {
         '© <span x-text="new Date().getFullYear()"></span> Costa Brava Music Events. Todos los derechos reservados.',
     },
     ca: {
+      ...(window.CBME_CONTACT_COPY?.ca || {}),
       page_title: "DJ, música i so per a esdeveniments a Costa Brava | CBME",
       meta_description: "DJ, música en directe, so i il·luminació per a casaments i esdeveniments privats a Costa Brava i Girona.",
       meta_og_title: "DJ, música i so per a esdeveniments a Costa Brava | CBME",
@@ -394,26 +362,6 @@ window.cbmeApp = function cbmeApp() {
       contact_email: "Correu electrònic",
       contact_phone: "Telèfon de contacte",
       contact_whatsapp: "Contactar per WhatsApp",
-      form_title: "Envia'ns un missatge",
-      form_note: "Normalment responem en menys de 24 hores laborables.",
-      form_name: "Nom",
-      form_email: "Correu electrònic",
-      form_phone: "Telèfon",
-      form_location: "Ubicació de l'esdeveniment",
-      form_date: "Data de l'esdeveniment",
-      form_guests: "Nombre de convidats",
-      form_event_type: "Tipus d'esdeveniment",
-      event_wedding: "Casament",
-      event_private: "Esdeveniment privat",
-      event_anniversary: "Aniversari",
-      event_fiesta: "Festa major",
-      event_select: "Selecciona el tipus d'esdeveniment",
-      event_corporate: "Esdeveniment corporatiu",
-      event_other: "Altres",
-      form_message: "Missatge",
-      form_optional_details: "Afegir dades de l'esdeveniment (opcional; ajuda a ajustar el pressupost)",
-      form_submit: "Enviar",
-      form_privacy: "Farem servir les teves dades només per respondre la sol·licitud.",
       footer_local_guides: "Guies locals",
       footer_blog: "Blog",
       footer_contact_page: "Contacte (ES)",
@@ -423,6 +371,7 @@ window.cbmeApp = function cbmeApp() {
         '© <span x-text="new Date().getFullYear()"></span> Costa Brava Music Events. Tots els drets reservats.',
     },
     en: {
+      ...(window.CBME_CONTACT_COPY?.en || {}),
       page_title: "DJ, live music and sound for Costa Brava events | CBME",
       meta_description: "DJ, live music, sound and lighting for weddings and private events in Costa Brava and Girona. Tailored technical production.",
       meta_og_title: "DJ, live music and sound for Costa Brava events | CBME",
@@ -499,26 +448,6 @@ window.cbmeApp = function cbmeApp() {
       contact_email: "Email",
       contact_phone: "Contact phone",
       contact_whatsapp: "Contact via WhatsApp",
-      form_title: "Send us a message",
-      form_note: "We usually reply within one business day.",
-      form_name: "Name",
-      form_email: "Email",
-      form_phone: "Phone",
-      form_location: "Event location",
-      form_date: "Event date",
-      form_guests: "Number of guests",
-      form_event_type: "Event type",
-      event_wedding: "Wedding",
-      event_private: "Private event",
-      event_anniversary: "Anniversary",
-      event_fiesta: "Local festival",
-      event_select: "Select an event type",
-      event_corporate: "Corporate event",
-      event_other: "Other",
-      form_message: "Message",
-      form_optional_details: "Add event details (optional; helps tailor your proposal)",
-      form_submit: "Send",
-      form_privacy: "We will only use your details to respond to your request.",
       footer_local_guides: "Local guides",
       footer_blog: "Blog",
       footer_contact_page: "Contact (Spanish)",

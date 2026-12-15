@@ -207,14 +207,14 @@
             >
               <div class="flex items-center justify-between gap-4">
                 <div>
-                  <h2 class="font-display text-xl font-extrabold">Formulario</h2>
-                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">Respondemos normalmente en menos de 24 horas laborables.</p>
+                  <h2 class="font-display text-xl font-extrabold" data-i18n="form_title">Envíanos un mensaje</h2>
+                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-300" data-i18n="form_note">Respondemos normalmente en menos de 24 horas laborables.</p>
                 </div>
               </div>
 
               <div class="mt-6 grid gap-4 sm:grid-cols-2">
                 <label class="grid gap-2 text-sm font-semibold">
-                  Nombre
+                  <span data-i18n="form_name">Nombre</span>
                   <input
                     name="name"
                     type="text"
@@ -224,7 +224,7 @@
                   />
                 </label>
                 <label class="grid gap-2 text-sm font-semibold">
-                  Email
+                  <span data-i18n="form_email">Email</span>
                   <input
                     name="email"
                     type="email"
@@ -234,7 +234,7 @@
                   />
                 </label>
                 <label class="mt-4 grid gap-2 text-sm font-semibold">
-                  Teléfono
+                  <span data-i18n="form_phone">Teléfono</span>
                   <input
                     name="phone"
                     type="tel"
@@ -243,7 +243,7 @@
                   />
                 </label>
                 <label class="mt-4 grid gap-2 text-sm font-semibold">
-                  Ubicación del evento
+                  <span data-i18n="form_location">Ubicación del evento</span>
                   <input
                     name="event_location"
                     type="text"
@@ -252,7 +252,7 @@
                   />
                 </label>
                 <label class="mt-4 grid gap-2 text-sm font-semibold">
-                  Fecha del Evento
+                  <span data-i18n="form_date">Fecha del evento</span>
                   <input
                     name="event_date"
                     type="date"
@@ -260,7 +260,7 @@
                   />
                 </label>
                 <label class="mt-4 grid gap-2 text-sm font-semibold">
-                  Número de invitados
+                  <span data-i18n="form_guests">Número de invitados</span>
                   <input
                     name="guest_count"
                     type="number"
@@ -270,23 +270,23 @@
                   />
                 </label>
                 <label class="mt-4 grid gap-2 text-sm font-semibold">
-                  Tipo de evento
+                  <span data-i18n="form_event_type">Tipo de evento</span>
                   <select
                     name="event_type"
                     class="h-11 rounded-2xl border border-slate-200 bg-white px-4 text-sm shadow-sm outline-none transition focus:border-cb-aqua/60 focus:ring-4 focus:ring-cb-aqua/15 dark:border-slate-700/60 dark:bg-slate-950/20"
                   >
-                    <option value="" selected>Selecciona un tipo de evento</option>
-                    <option value="wedding">Boda</option>
-                    <option value="private_event">Evento privado</option>
-                    <option value="anniversary">Aniversario</option>
-                    <option value="local_festival">Fiesta mayor</option>
-                    <option value="corporate_event">Evento corporativo</option>
-                    <option value="other">Otro</option>
+                    <option value="" selected data-i18n="event_select">Selecciona un tipo de evento</option>
+                    <option value="wedding" data-i18n="event_wedding">Boda</option>
+                    <option value="private_event" data-i18n="event_private">Evento privado</option>
+                    <option value="anniversary" data-i18n="event_anniversary">Aniversario</option>
+                    <option value="local_festival" data-i18n="event_fiesta">Fiesta mayor</option>
+                    <option value="corporate_event" data-i18n="event_corporate">Evento corporativo</option>
+                    <option value="other" data-i18n="event_other">Otro</option>
                   </select>
                 </label>
               </div>
               <label class="mt-4 grid gap-2 text-sm font-semibold">
-                Mensaje
+                <span data-i18n="form_message">Mensaje</span>
                 <textarea
                   name="message"
                   rows="6"
@@ -300,9 +300,9 @@
                   type="submit"
                   class="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-sm font-extrabold text-white shadow transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
                 >
-                  Enviar
+                  <span data-i18n="form_submit">Enviar</span>
                 </button>
-                <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">Usaremos tus datos solo para responder a tu solicitud.</p>
+                <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400" data-i18n="form_privacy">Usaremos tus datos solo para responder a tu solicitud.</p>
                 <p data-form-status class="text-xs leading-relaxed text-slate-500 dark:text-slate-400" role="status" aria-live="polite"></p>
               </div>
             </form>
@@ -322,6 +322,7 @@
 
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script src="./assets/js/contact-copy.js"></script>
     <script src="./assets/js/main.js"></script>
     <script src="./assets/js/forms.js"></script>
     <script src="./assets/js/analytics.js"></script>

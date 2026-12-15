@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "forms": [
+    {
+      "path": "index.html",
+      "locale": "es"
+    },
+    {
+      "path": "ca/index.html",
+      "locale": "ca"
+    },
+    {
+      "path": "en/index.html",
+      "locale": "en"
+    },
+    {
+      "path": "contact.html",
+      "locale": "es"
+    }
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "label": "form_name"
+    },
+    {
+      "name": "email",
+      "type": "email",
+      "required": true,
+      "label": "form_email"
+    },
+    {
+      "name": "phone",
+      "type": "tel",
+      "required": false,
+      "label": "form_phone"
+    },
+    {
+      "name": "event_location",
+      "type": "text",
+      "required": false,
+      "label": "form_location"
+    },
+    {
+      "name": "event_date",
+      "type": "date",
+      "required": false,
+      "label": "form_date"
+    },
+    {
+      "name": "guest_count",
+      "type": "number",
+      "required": false,
+      "label": "form_guests"
+    },
+    {
+      "name": "event_type",
+      "type": "select",
+      "required": false,
+      "label": "form_event_type"
+    },
+    {
+      "name": "message",
+      "type": "textarea",
+      "required": true,
+      "label": "form_message"
+    }
+  ],
+  "eventTypes": {
+    "": "event_select",
+    "wedding": "event_wedding",
+    "private_event": "event_private",
+    "anniversary": "event_anniversary",
+    "local_festival": "event_fiesta",
+    "corporate_event": "event_corporate",
+    "other": "event_other"
+  },
+  "copy": {
+    "es": {
+      "form_title": "Envíanos un mensaje",
+      "form_note": "Respondemos normalmente en menos de 24 horas laborables.",
+      "form_name": "Nombre",
+      "form_email": "Email",
+      "form_phone": "Teléfono",
+      "form_location": "Ubicación del evento",
+      "form_date": "Fecha del evento",
+      "form_guests": "Número de invitados",
+      "form_event_type": "Tipo de evento",
+      "event_wedding": "Boda",
+      "event_private": "Evento privado",
+      "event_anniversary": "Aniversario",
+      "event_fiesta": "Fiesta mayor",
+      "event_select": "Selecciona un tipo de evento",
+      "event_corporate": "Evento corporativo",
+      "event_other": "Otro",
+      "form_message": "Mensaje",
+      "form_optional_details": "Añadir datos del evento (opcional; ayuda a ajustar el presupuesto)",
+      "form_submit": "Enviar",
+      "form_privacy": "Usaremos tus datos solo para responder a tu solicitud.",
+      "sending": "Enviando...",
+      "success": "Gracias. Hemos recibido tu mensaje.",
+      "error": "No se ha podido enviar el mensaje. Inténtalo de nuevo."
+    },
+    "ca": {
+      "form_title": "Envia'ns un missatge",
+      "form_note": "Normalment responem en menys de 24 hores laborables.",
+      "form_name": "Nom",
+      "form_email": "Correu electrònic",
+      "form_phone": "Telèfon",
+      "form_location": "Ubicació de l'esdeveniment",
+      "form_date": "Data de l'esdeveniment",
+      "form_guests": "Nombre de convidats",
+      "form_event_type": "Tipus d'esdeveniment",
+      "event_wedding": "Casament",
+      "event_private": "Esdeveniment privat",
+      "event_anniversary": "Aniversari",
+      "event_fiesta": "Festa major",
+      "event_select": "Selecciona el tipus d'esdeveniment",
+      "event_corporate": "Esdeveniment corporatiu",
+      "event_other": "Altres",
+      "form_message": "Missatge",
+      "form_optional_details": "Afegir dades de l'esdeveniment (opcional; ajuda a ajustar el pressupost)",
+      "form_submit": "Enviar",
+      "form_privacy": "Farem servir les teves dades només per respondre la sol·licitud.",
+      "sending": "Enviant...",
+      "success": "Gràcies. Hem rebut el teu missatge.",
+      "error": "No s'ha pogut enviar el missatge. Torna-ho a provar."
+    },
+    "en": {
+      "form_title": "Send us a message",
+      "form_note": "We usually reply within one business day.",
+      "form_name": "Name",
+      "form_email": "Email",
+      "form_phone": "Phone",
+      "form_location": "Event location",
+      "form_date": "Event date",
+      "form_guests": "Number of guests",
+      "form_event_type": "Event type",
+      "event_wedding": "Wedding",
+      "event_private": "Private event",
+      "event_anniversary": "Anniversary",
+      "event_fiesta": "Local festival",
+      "event_select": "Select an event type",
+      "event_corporate": "Corporate event",
+      "event_other": "Other",
+      "form_message": "Message",
+      "form_optional_details": "Add event details (optional; helps tailor your proposal)",
+      "form_submit": "Send",
+      "form_privacy": "We will only use your details to respond to your request.",
+      "sending": "Sending...",
+      "success": "Thanks. Your message has been received.",
+      "error": "The message could not be sent. Please try again."
+    }
+  }
+}
