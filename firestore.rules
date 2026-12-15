@@ -84,6 +84,37 @@ service cloud.firestore {
         data.savedBy == request.auth.uid && data.savedAt is timestamp;
     }
 
+    function isValidArtist(data) {
+      return data.keys().hasOnly([
+        'email', 'name', 'formats', 'area', 'links', 'pricingNotes', 'missing', 'notes',
+        'clientDescription', 'clientPrice', 'status', 'revision', 'updatedBy', 'updatedAt'
+      ]) && data.keys().hasAll([
+        'email', 'name', 'formats', 'area', 'links', 'pricingNotes', 'missing', 'notes',
+        'clientDescription', 'clientPrice', 'status', 'revision', 'updatedBy', 'updatedAt'
+      ]) &&
+        validText(data.email, 254) && data.email.matches('^[^ @]+@[^ @]+[.][^ @]+$') &&
+        validText(data.name, 200) && data.name.size() > 0 &&
+        validText(data.formats, 1000) && validText(data.area, 300) &&
+        validText(data.links, 3000) && validText(data.pricingNotes, 3000) &&
+        validText(data.missing, 2000) && validText(data.notes, 4000) &&
+        validText(data.clientDescription, 2000) && validText(data.clientPrice, 300) &&
+        data.status in ['pending_review', 'approved', 'declined'] &&
+        (data.status != 'approved' || (data.formats.size() > 0 && data.area.size() > 0 &&
+          data.pricingNotes.size() > 0 && data.clientDescription.size() > 0)) &&
+        data.revision is int && data.revision >= 1 && data.revision <= 10000 &&
+        data.updatedBy == request.auth.uid && data.updatedAt == request.time;
+    }
+
+    match /artistCatalog/{artistId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && artistId.matches('^[a-f0-9]{64}$') &&
+        isValidArtist(request.resource.data) && request.resource.data.revision == 1;
+      allow update: if isAdmin() && isValidArtist(request.resource.data) &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
+
     match /quotes/{quoteId} {
       allow read: if isAdmin();
       allow create: if isAdmin() && isOwner(request.resource.data.createdBy) &&

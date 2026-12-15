@@ -18,6 +18,8 @@ import {
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { bindSavedQuotesToggle } from "./saved-quotes-toggle.mjs";
+import { bindArtistCatalog } from "./artist-catalog-ui.mjs";
+import { artistId, mergeArtistImport, normalizeArtist } from "./artist-catalog.mjs";
 
 const firebaseConfig = {
   projectId: "costa-brava-music-events-web",
@@ -416,6 +418,68 @@ const db = getFirestore(app, "cbme-quotes");
       button.disabled = false;
       button.textContent = "Actualizar";
     }
+  }
+
+  function requireCatalogAdmin() {
+    if (!currentUser || auth.currentUser?.uid !== currentUser.uid ||
+        !currentUser.emailVerified || !adminEmails.includes(currentUser.email)) {
+      throw new Error("Se requiere una cuenta administradora verificada.");
+    }
+    return currentUser;
+  }
+
+  async function loadArtists() {
+    const user = requireCatalogAdmin();
+    const result = await getDocs(collection(db, "artistCatalog"));
+    if (requireCatalogAdmin().uid !== user.uid) throw new Error("Sesión modificada.");
+    return result.docs.map((snapshot) => ({
+      ...normalizeArtist(snapshot.data()), id: snapshot.id, revision: snapshot.data().revision,
+    })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async function importArtists(artists, updateExisting = false) {
+    const user = requireCatalogAdmin();
+    let added = 0;
+    let updated = 0;
+    for (const artist of artists) {
+      if (requireCatalogAdmin().uid !== user.uid) throw new Error("Sesión modificada.");
+      const clean = normalizeArtist(artist, "pending_review");
+      const id = await artistId(clean.email);
+      const ref = doc(db, "artistCatalog", id);
+      const outcome = await runTransaction(db, async (transaction) => {
+        const existing = await transaction.get(ref);
+        if (existing.exists()) {
+          if (!updateExisting) return "skipped";
+          const merged = mergeArtistImport(existing.data(), clean);
+          if (!merged) return "skipped";
+          transaction.set(ref, {
+            ...merged, revision: existing.data().revision + 1,
+            updatedBy: user.uid, updatedAt: serverTimestamp(),
+          });
+          return "updated";
+        }
+        transaction.set(ref, { ...clean, revision: 1, updatedBy: user.uid, updatedAt: serverTimestamp() });
+        return "added";
+      });
+      if (outcome === "added") added++;
+      if (outcome === "updated") updated++;
+    }
+    return { added, updated, skipped: artists.length - added - updated };
+  }
+
+  async function saveArtist(id, artist, revision) {
+    const user = requireCatalogAdmin();
+    const clean = normalizeArtist(artist);
+    if (await artistId(clean.email) !== id) throw new Error("El correo de la ficha no coincide.");
+    const ref = doc(db, "artistCatalog", id);
+    await runTransaction(db, async (transaction) => {
+      const current = await transaction.get(ref);
+      if (!current.exists() || current.data().revision !== revision) {
+        throw new Error("La ficha cambió. Actualiza el catálogo antes de guardar.");
+      }
+      transaction.set(ref, { ...clean, revision: revision + 1, updatedBy: user.uid, updatedAt: serverTimestamp() });
+    });
+    return revision + 1;
   }
 
   async function saveQuote() {
@@ -822,9 +886,17 @@ const db = getFirestore(app, "cbme-quotes");
     return escapeHtml(value).replaceAll("\n", " ");
   }
 
+  const artistCatalog = bindArtistCatalog(document, {
+    loadArtists, importArtists, saveArtist,
+    addItem: (item) => {
+      state.items.push(item);
+      render();
+    },
+  });
   bindEvents();
   render();
   onAuthStateChanged(auth, async (user) => {
+    artistCatalog.reset();
     if (!user) {
       currentUser = null;
       savedQuotes = [];

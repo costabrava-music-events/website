@@ -200,6 +200,35 @@ button:disabled {
   display: none;
 }
 
+#artistCatalog summary {
+  cursor: pointer;
+  color: #0369a1;
+  font-weight: 800;
+}
+
+.artist-catalog-content,
+#artistEditor {
+  display: grid;
+  gap: 12px;
+}
+
+.artist-catalog-content {
+  margin-top: 14px;
+}
+
+#artistEditor[hidden] {
+  display: none;
+}
+
+.artist-import {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.artist-import label {
+  margin: 10px 0;
+}
+
 .quotes-list {
   display: grid;
   gap: 10px;

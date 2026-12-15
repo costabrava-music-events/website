@@ -32,7 +32,17 @@ Desde la raíz del proyecto, ejecutar `python3 scripts/artist_network/registry.p
 | `referral list` | Lista las recomendaciones y sus estados |
 | `referral stage id won` | Marca una reserva confirmada. También admite `in_progress` y `lost` |
 
-Para aprobar se requieren nombre, formatos, zona, condiciones de precio y descripción para clientes. `client_price` es opcional y debe incluir solo un precio autorizado para comunicar. Cambiar una ficha aprobada devuelve su estado a revisión. El catálogo no modifica el sitio web ni el generador de presupuestos existente. El texto de `offer` se puede incorporar a un presupuesto tras confirmar la disponibilidad.
+Para aprobar se requieren nombre, formatos, zona, condiciones de precio y descripción para clientes. `client_price` es opcional y debe incluir solo un precio autorizado para comunicar. Cambiar una ficha aprobada devuelve su estado a revisión. El texto de `offer` se puede incorporar a un presupuesto tras confirmar la disponibilidad.
+
+## Consulta desde presupuestos
+
+Ejecutar `python3 scripts/artist_network/registry.py export-file` para crear el archivo privado `catalog-import.json` junto a la base. Si ya existe, usar `export-file --replace` para sustituir esa exportación. No incluir el archivo en Git.
+
+En el editor autenticado, abrir **Consultar artistas colaboradores**, seleccionar el archivo en **Importar fichas del registro privado** y pulsar **Importar fichas nuevas**. Las fichas importadas quedan pendientes de revisión. Para incorporar cambios del registro local a fichas ya existentes, activar expresamente la opción de actualizar datos privados. Los cambios devuelven la ficha a revisión y conservan la descripción y el precio para cliente. Las modificaciones manuales de datos privados en el editor pueden ser reemplazadas al actualizar desde el registro.
+
+Revisar cada ficha, completar los datos necesarios y guardar el estado aprobado. Después, introducir el precio de venta del evento y añadir la partida. El precio orientativo es informativo. La partida no incluye el contacto ni las notas privadas. La disponibilidad se confirma para cada evento.
+
+La revisión diaria actualiza el archivo privado de exportación. La importación requiere acceso administrativo a Firestore y las reglas de `firestore.rules` desplegadas en la base `cbme-quotes`. La actualización desde el registro al editor es manual. Las ediciones del editor no se devuelven al registro local.
 
 Los comandos `ingest`, `resolve`, `seen`, `mark` y `checkpoint` mantienen el registro de procesamiento. `resolve` acepta por entrada estándar una decisión final para un mensaje previamente marcado como dudoso. La revisión humana debe decidir su clasificación. `mark` registra identificadores de borradores o envíos comprobados en Gmail.
 

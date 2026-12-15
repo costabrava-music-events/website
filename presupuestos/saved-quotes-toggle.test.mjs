@@ -7,8 +7,9 @@ test("the editor connects the accessible toggle to the saved-quotes content", ()
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
   const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
 
-  assert.match(html, /id="toggleSavedQuotes"[^>]*aria-expanded="true"[^>]*aria-controls="savedQuotesContent"/);
-  assert.match(html, /id="savedQuotesContent"[^>]*>[\s\S]*id="quotesSummary"[\s\S]*id="quoteSearch"[\s\S]*id="quotesList"/);
+  assert.match(html, /id="toggleSavedQuotes"[^>]*aria-expanded="false"[^>]*aria-controls="savedQuotesContent"/);
+  assert.match(html, /id="savedQuotesToggleLabel">Mostrar</);
+  assert.match(html, /id="savedQuotesContent"[^>]*hidden[^>]*>[\s\S]*id="quotesSummary"[\s\S]*id="quoteSearch"[\s\S]*id="quotesList"/);
   assert.match(app, /bindSavedQuotesToggle\s*\(\s*\$\("#toggleSavedQuotes"\),\s*\$\("#savedQuotesContent"\),\s*\$\("#savedQuotesToggleLabel"\),\s*\$\("\.saved-quotes-toggle-icon"\)/);
 });
 

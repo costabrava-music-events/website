@@ -128,6 +128,19 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             registry.profile_draft(self.db, "artist@example.test")
 
+    def test_export_is_private_and_never_overwrites_without_permission(self):
+        registry.ingest(self.db, self.pitch)
+        destination = Path(self.tmp.name) / "export.json"
+        self.assertEqual(registry.export_file(self.db, destination)["count"], 1)
+        self.assertEqual(json.loads(destination.read_text())["version"], 1)
+        if os.name == "posix":
+            self.assertEqual(destination.stat().st_mode & 0o077, 0)
+        with self.assertRaises(ValueError):
+            registry.export_file(self.db, destination)
+        registry.export_file(self.db, destination, replace=True)
+        with self.assertRaises(ValueError):
+            registry.export_file(self.db, self.path, replace=True)
+
     def test_referrals_and_checkpoints_cli(self):
         registry.ingest(self.db, self.pitch)
         script = str(Path(registry.__file__).resolve())

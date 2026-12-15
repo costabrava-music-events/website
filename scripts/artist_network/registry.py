@@ -10,6 +10,7 @@ import sys
 import time
 import re
 import unicodedata
+import tempfile
 
 
 DEFAULT_DB = Path.home() / "Library/Application Support/CBME/artist-network/registry.sqlite3"
@@ -213,6 +214,37 @@ def profile_draft(db, email):
             "meta_description": meta, "body": description}
 
 
+def export_file(db, destination, replace=False):
+    destination = Path(destination).expanduser()
+    destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if destination.is_symlink():
+        raise ValueError("export destination must not be a symbolic link")
+    database_path = db.execute("PRAGMA database_list").fetchone()[2]
+    if database_path and destination.resolve() == Path(database_path).resolve():
+        raise ValueError("export destination must differ from the database")
+    if destination.exists() and not replace:
+        raise ValueError("export destination exists; use --replace to replace the previous export")
+    fields = ("email", "name", "formats", "area", "links", "pricing_notes", "missing",
+              "notes", "status", "client_description", "client_price")
+    artists = [{key: artist[key] for key in fields} for artist in
+               map(decode_artist, db.execute("SELECT * FROM artists ORDER BY name"))]
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=destination.parent,
+                                         delete=False) as handle:
+            temporary = Path(handle.name)
+            json.dump({"version": 1, "artists": artists}, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+        if replace:
+            os.replace(temporary, destination)
+        else:
+            os.link(temporary, destination)
+    finally:
+        if temporary and temporary.exists():
+            temporary.unlink()
+    return {"path": str(destination), "count": len(artists)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", default=str(DEFAULT_DB))
@@ -221,6 +253,9 @@ def main():
     commands.add_parser("resolve", help="Explicitly resolve a previously reviewed message from JSON stdin")
     commands.add_parser("list", help="List private artist records")
     commands.add_parser("catalog", help="Export approved artists for internal quoting")
+    export = commands.add_parser("export-file", help="Write a private import file for the quote editor")
+    export.add_argument("destination", nargs="?")
+    export.add_argument("--replace", action="store_true", help="Replace the previous export explicitly")
     offer = commands.add_parser("offer", help="Prepare client-facing text for an approved artist")
     offer.add_argument("email")
     profile = commands.add_parser("profile-draft", help="Prepare an unpublished profile after permission")
@@ -264,6 +299,9 @@ def main():
                 result = [{k: a[k] for k in ("name", "formats", "area", "links", "pricing_notes",
                                              "client_description", "client_price")}
                           for a in map(decode_artist, db.execute("SELECT * FROM artists WHERE status = 'approved' ORDER BY name"))]
+            elif args.command == "export-file":
+                destination = args.destination or str(Path(args.db).expanduser().parent / "catalog-import.json")
+                result = export_file(db, destination, args.replace)
             elif args.command == "offer":
                 row = db.execute("SELECT * FROM artists WHERE email = ? AND status = 'approved'",
                                  (email_key(args.email),)).fetchone()
