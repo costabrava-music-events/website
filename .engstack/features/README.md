@@ -38,3 +38,9 @@
 
 - `python3 scripts/audit_canonical_links.py` revisa los enlaces HTML de las páginas del sitemap.
 - `node --test tests/contact-form.test.cjs` comprueba la atribución entre páginas, los eventos de formulario y el envío simulado. La conciliación con GA4 y el proveedor requiere evidencia externa.
+
+## Tríptico de eventos privados
+
+- El generador presenta la experiencia de Costa Brava Music Events y utiliza una única lista de nueve referencias en ambas caras.
+- `python3 scripts/print/verify_trifold_credentials.py` comprueba la lista y la ausencia de referencias retiradas.
+- En macOS, ejecutar el generador Swift desde la raíz y revisar visualmente ambas caras. `CBME_TRIFOLD_OUTPUT_DIR` permite guardar las pruebas fuera del sitio. La verificación de texto no comprueba el acabado de impresión.
