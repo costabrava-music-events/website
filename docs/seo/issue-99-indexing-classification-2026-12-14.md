@@ -188,3 +188,5 @@ Las 50 rutas canónicas del sitemap tienen al menos un enlace estático desde ot
 | Producción de eventos ES / EN | 16 / 16 | Música y producción corporativa en Girona |
 
 Las parejas CA/ES y ES/EN indicadas comparten intención entre idiomas. Música privada CA y música de bodas EN cubren usos distintos según sus títulos. Conviene revisar el contenido y la utilidad comercial antes de modificar estas páginas. La existencia de enlaces evita añadirlos en masa. Quedan pendientes una exportación posterior de GSC y la validación de la canónica elegida por Google donde la inspección no la informó.
+
+La revisión de descripciones y secciones confirma que iluminación de bodas trata cena, exteriores y pista en CA/ES, y que fiestas mayores trata planificación técnica en ES/CA. Producción corporativa ES/EN cubre coordinación de música, sonido e iluminación. La página CA de eventos privados incluye aniversarios, inauguraciones y empresa, mientras que la EN de bodas organiza ceremonia, cóctel y fiesta. Son intenciones distintas y no deben tratarse como traducciones equivalentes. Las canónicas elegidas por Google que no constan en la inspección siguen sin determinarse.

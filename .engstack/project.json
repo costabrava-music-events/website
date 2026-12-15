@@ -2,6 +2,14 @@
   "version": 1,
   "checks": [
     {
+      "name": "Canonical public links",
+      "argv": ["python3", "scripts/audit_canonical_links.py"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
       "name": "Contact form behavior and localized quote CTAs",
       "argv": ["node", "--test", "tests/contact-form.test.cjs"],
       "kind": "test",

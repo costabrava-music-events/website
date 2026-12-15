@@ -33,3 +33,8 @@
 - Los controles de carrusel guardan la preferencia del visitante por carrusel y respetan el movimiento reducido del sistema. Los vídeos requieren reproducción manual.
 - `node --test assets/js/carousel-motion.test.cjs` verifica la inicialización, persistencia y controles.
 - `content/contact-form.json` es la fuente de campos y textos. `python3 scripts/sync_contact_content.py` verifica las cuatro copias estáticas y el JavaScript generado.
+
+## URLs canónicas y atribución
+
+- `python3 scripts/audit_canonical_links.py` revisa los enlaces HTML de las páginas del sitemap.
+- `node --test tests/contact-form.test.cjs` comprueba la atribución entre páginas, los eventos de formulario y el envío simulado. La conciliación con GA4 y el proveedor requiere evidencia externa.

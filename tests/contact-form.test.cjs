@@ -84,7 +84,7 @@ class FormMock {
 
 const listeners = {};
 
-function initializeSite(fetchImpl, language = "en") {
+function initializeSite(fetchImpl, language = "en", storage = new Map()) {
   for (const name of Object.keys(listeners)) delete listeners[name];
   const window = {
     location: {
@@ -94,9 +94,9 @@ function initializeSite(fetchImpl, language = "en") {
       href: "https://costabravamusicevents.com/",
     },
     sessionStorage: {
-      getItem: () => null,
-      setItem() {},
-      removeItem() {},
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
     },
     fetch: fetchImpl,
     dataLayer: [],
@@ -148,6 +148,50 @@ function leadEvents(dataLayer) {
 }
 
 const flushRequest = () => new Promise((resolve) => setImmediate(resolve));
+
+function events(dataLayer, name) {
+  return dataLayer.map((args) => Array.from(args))
+    .filter(([type, event]) => type === "event" && event === name);
+}
+
+test("preserves CTA attribution across navigation and consumes it after success", async () => {
+  const storage = new Map();
+  const source = initializeSite(undefined, "es", storage);
+  source.window.location.pathname = "/es/dj-bodas-costa-brava.html";
+  source.window.location.href = "https://costabravamusicevents.com/es/dj-bodas-costa-brava.html";
+  const link = { getAttribute: (name) => ({ href: "../#contacto", "data-cta-location": "wedding-service" })[name], textContent: "Pedir propuesta" };
+  for (const listener of listeners.click || []) listener({ target: { closest: () => link } });
+
+  const { form, window } = initializeSite(async () => ({ ok: true }), "es", storage);
+  for (const listener of listeners.focusin || []) listener({ target: { closest: () => form } });
+  for (const listener of listeners.focusin || []) listener({ target: { closest: () => form } });
+  assert.equal(events(window.dataLayer, "contact_form_start").length, 1);
+  assert.equal(events(window.dataLayer, "contact_form_start")[0][2].cta_location, "wedding-service");
+  submitForm(form);
+  await flushRequest();
+  const leads = leadEvents(window.dataLayer);
+  assert.equal(leads.length, 1);
+  assert.equal(leads[0][2].lead_source_path, "/es/dj-bodas-costa-brava.html");
+  assert.equal(leads[0][2].cta_location, "wedding-service");
+  assert.equal(leads[0][2].form_page_path, "/");
+  assert.equal(storage.has("cbme_lead_context"), false);
+  assert.equal(Object.hasOwn(leads[0][2], "message"), false);
+});
+
+test("categorizes failures without recording a lead or losing attribution", async () => {
+  const storage = new Map([["cbme_lead_context", JSON.stringify({
+    page_path: "/es/dj-bodas-costa-brava.html", cta_location: "wedding-service", captured_at: Date.now(),
+  })]]);
+  const { form, window } = initializeSite(async () => ({ ok: false, status: 503 }), "es", storage);
+  submitForm(form);
+  await flushRequest();
+  const failures = events(window.dataLayer, "contact_form_failure");
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0][2].failure_category, "http_server_error");
+  assert.equal(failures[0][2].cta_location, "wedding-service");
+  assert.equal(leadEvents(window.dataLayer).length, 0);
+  assert.equal(storage.has("cbme_lead_context"), true);
+});
 
 test("counts a lead from the submitted values only after Formspree accepts it", async () => {
   let resolveResponse;
