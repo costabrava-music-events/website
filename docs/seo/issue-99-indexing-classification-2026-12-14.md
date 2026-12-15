@@ -170,3 +170,21 @@ La exportación es una instantánea: no debe seguir presentándose `/es/dj-fiest
 - Los recuentos de inlinks por URL siguen **desconocidos**: las páginas de referencia visibles en Inspección de URLs son pistas puntuales y no equivalen a un recuento completo.
 - Falta contrastar intención y contenido entre las versiones por idioma y comparar enlaces internos de las 10 páginas de servicio en una copia sincronizada con producción. El checkout local contiene cambios ajenos y no se usa como referencia.
 - Mantener #99 abierto hasta completar esas dos comprobaciones; después priorizar enlaces contextuales concretos y revisar el estado con una exportación posterior.
+
+## Inventario estático del 15/12/2026
+
+GitHub Pages confirmó `built` para `302e9a9747a74e09a4e31f70069caab3bbe22daf` a las 09:06 UTC. Se cruzaron los HTML de esa revisión con las 51 filas de la exportación mediante `python3 scripts/audit_indexing_links.py`. El resultado está en [el CSV](issue-99-static-links-2026-12-15.csv). Se cuentan páginas distintas del sitemap con enlaces HTML directos a la ruta HTTPS, sin consultas ni enlaces a sí mismas. No se incluyen enlaces generados por JavaScript ni se equipara el recuento al de Search Console.
+
+Las 50 rutas canónicas del sitemap tienen al menos un enlace estático desde otra página del sitemap y canonical propia declarada. La variante `/?lang=en` queda fuera del recuento y del sitemap. Google puede haber rastreado una versión distinta.
+
+| Servicio | Páginas con enlace | Intención indicada por título y H1 |
+| --- | ---: | --- |
+| Iluminación ambiental de bodas CA / ES | 8 / 8 | Iluminación de bodas, en cada idioma |
+| Música para eventos privados CA | 15 | Música para eventos privados en Girona |
+| Decoración de eventos ES | 6 | Decoración de eventos en Costa Brava |
+| Sonido e iluminación de fiestas mayores ES / CA | 3 / 3 | Producción técnica de fiestas mayores |
+| Música en directo para bodas EN | 11 | Música en directo y DJ para bodas en Girona |
+| DJ para fiestas privadas ES | 10 | DJ para fiestas privadas; la inspección anterior ya la mostraba indexada |
+| Producción de eventos ES / EN | 16 / 16 | Música y producción corporativa en Girona |
+
+Las parejas CA/ES y ES/EN indicadas comparten intención entre idiomas. Música privada CA y música de bodas EN cubren usos distintos según sus títulos. Conviene revisar el contenido y la utilidad comercial antes de modificar estas páginas. La existencia de enlaces evita añadirlos en masa. Quedan pendientes una exportación posterior de GSC y la validación de la canónica elegida por Google donde la inspección no la informó.

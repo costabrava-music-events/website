@@ -36,9 +36,7 @@ Después, abre `http://localhost:4173`.
 
 ## Publicación
 
-La configuración del proveedor de publicación no está en este repositorio. `.github/workflows/tests.yml` ejecuta pruebas en pull requests y pushes a `main`, pero no publica el sitio. `firebase.json` configura Firestore y autenticación, no Firebase Hosting. La guía anterior de GitHub Pages describía una configuración genérica y no acreditaba la publicación activa.
-
-Antes de cambiar la publicación, confirma en el panel del proveedor la rama, el directorio publicado o el comando de build y la revisión desplegada. La estructura fuente está en la raíz, pero esto no confirma el directorio que sirve el proveedor.
+GitHub Pages publica desde `main` y la raíz del repositorio. El workflow de pruebas no publica por sí mismo. `firebase.json` configura Firestore y autenticación, no Firebase Hosting. Consulta la evidencia y cómo verificar la revisión publicada en [Publicación y fuentes](docs/engineering/publication-and-content-sources.md).
 
 ## Comandos disponibles
 

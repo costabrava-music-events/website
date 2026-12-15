@@ -27,3 +27,9 @@
 - El menú de artistas requiere una cuenta administradora verificada. Las fichas se importan desde el registro privado, quedan pendientes de revisión y solo se añaden al presupuesto tras aprobación y entrada de un precio para el evento.
 - La importación es explícita. Una actualización de datos privados vuelve a poner la ficha en revisión y conserva la descripción y el precio para cliente. Los permisos de publicación y las notas privadas no se incorporan al presupuesto.
 - Verificación con `node --test presupuestos/artist-catalog.test.mjs`, `sh scripts/artist_network/verify.sh` y la prueba de historial anterior. Para comprobar las reglas con el emulador local, ejecutar `FIRESTORE_EMULATOR_HOST=127.0.0.1:PUERTO node --test presupuestos/artist-catalog.rules.test.mjs` contra el proyecto de prueba `demo-cbme` con `firestore.rules`.
+
+## Carruseles y contenido de contacto
+
+- Los controles de carrusel guardan la preferencia del visitante por carrusel y respetan el movimiento reducido del sistema. Los vídeos requieren reproducción manual.
+- `node --test assets/js/carousel-motion.test.cjs` verifica la inicialización, persistencia y controles.
+- `content/contact-form.json` es la fuente de campos y textos. `python3 scripts/sync_contact_content.py` verifica las cuatro copias estáticas y el JavaScript generado.

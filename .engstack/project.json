@@ -64,6 +64,22 @@
       "required": true,
       "timeout": 60,
       "cwd": "."
+    },
+    {
+      "name": "Persistent carousel motion preferences",
+      "argv": ["node", "--test", "assets/js/carousel-motion.test.cjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Static contact copy and form structure",
+      "argv": ["python3", "scripts/sync_contact_content.py"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
     }
   ],
   "protected": [

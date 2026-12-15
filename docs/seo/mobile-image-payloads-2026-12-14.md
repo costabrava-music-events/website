@@ -17,3 +17,16 @@ Las páginas conservan `srcset` de la portada y `preload="none"` en los cuatro v
 No se capturó la transferencia efectiva en una red móvil ni el LCP antes/después. El tamaño del archivo no incluye cabeceras, negociación del CDN, caché ni compresión de transporte. La imagen LCP de portada no se ha cambiado, así que no se atribuye una mejora de LCP a estos cambios.
 
 Para cerrar esa parte, medir la misma URL desplegada antes y después en Chromium con viewport móvil, caché vacía y perfil de red fijo; registrar `transferSize`, `encodedBodySize`, LCP y la revisión desplegada. No se afirma que la transferencia observada vaya a coincidir con los bytes de la tabla.
+
+## Medición de laboratorio del 15/12/2026
+
+Se comparó `d7d9e3b` con el árbol de trabajo basado en `302e9a9` mediante `node scripts/measure-mobile-media.cjs BASELINE_ROOT CANDIDATE_ROOT`. Se usaron dos servidores locales, Chromium móvil de 390 × 844, caché fría, movimiento reducido, 150 ms de latencia y 200 000 B/s. Se bloquearon las solicitudes externas. Cada variante tuvo tres ejecuciones.
+
+| Mediana | Anterior | Actual |
+| --- | ---: | ---: |
+| LCP observado a los 10 s | 3280 ms | 2812 ms |
+| Transferencia de recursos terminados a los 10 s | 669 083 B | 829 849 B |
+| Transferencia de las dos tarjetas tras forzar su carga | 1 001 747 B | 52 736 B |
+| Cuerpo de las dos tarjetas | 1 001 147 B | 52 136 B |
+
+La captura a los 10 s excluye recursos aún pendientes y no representa el total de la página. Los resultados incluyen las cabeceras que expone Chromium. El laboratorio no reproduce el CDN ni los scripts externos y no permite atribuir la diferencia de LCP a las tarjetas. Queda pendiente contrastar la URL desplegada con el mismo perfil de red.
