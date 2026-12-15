@@ -314,3 +314,47 @@ body.cbme-lock {
   outline: 3px solid #0f766e;
   outline-offset: 3px;
 }
+
+/* Shared language navigation and brand link for service pages and blog posts. */
+.cbme-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.cbme-page-bar .cbme-lang-switch {
+  min-width: 0;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+.cbme-page-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 4px;
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+  background: #0f172a;
+}
+
+.cbme-page-logo img {
+  display: block;
+  width: 88px;
+  height: auto;
+}
+
+.cbme-page-logo:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cbme-page-logo img {
+    width: 64px;
+  }
+}
