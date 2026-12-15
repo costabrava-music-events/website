@@ -61,14 +61,14 @@
               <h2 id="savedQuotesHeading">Presupuestos guardados</h2>
             </div>
             <div class="panel-actions">
-              <button class="text-button saved-quotes-toggle" id="toggleSavedQuotes" type="button" aria-expanded="true" aria-controls="savedQuotesContent">
-                <span class="saved-quotes-toggle-icon" aria-hidden="true">▾</span>
-                <span id="savedQuotesToggleLabel">Minimizar</span>
+              <button class="text-button saved-quotes-toggle" id="toggleSavedQuotes" type="button" aria-expanded="false" aria-controls="savedQuotesContent">
+                <span class="saved-quotes-toggle-icon" aria-hidden="true">▸</span>
+                <span id="savedQuotesToggleLabel">Mostrar</span>
               </button>
               <button class="text-button" id="refreshQuotes" type="button">Actualizar</button>
             </div>
           </div>
-          <div class="saved-quotes-content" id="savedQuotesContent" aria-labelledby="savedQuotesHeading">
+          <div class="saved-quotes-content" id="savedQuotesContent" aria-labelledby="savedQuotesHeading" hidden>
             <div class="quotes-summary" id="quotesSummary"></div>
             <div class="history-controls">
               <label class="search-field">
@@ -78,6 +78,55 @@
             </div>
             <div class="quotes-list" id="quotesList"></div>
           </div>
+        </section>
+
+        <section class="panel">
+          <details id="artistCatalog">
+            <summary>Consultar artistas colaboradores</summary>
+            <div class="artist-catalog-content">
+              <p>Catálogo privado. Confirma la disponibilidad y el precio de cada evento.</p>
+              <button class="text-button" id="refreshArtists" type="button">Actualizar catálogo</button>
+              <label>Buscar por nombre, formato o zona
+                <input id="artistSearch" type="search" placeholder="Ej. guitarra flamenca" />
+              </label>
+              <label>Artista
+                <select id="artistSelect"></select>
+              </label>
+              <form id="artistEditor" hidden>
+                <p>Contacto privado <strong id="artistEmail"></strong></p>
+                <label>Nombre <input id="artist-name" maxlength="200" required /></label>
+                <label>Formatos <textarea id="artist-formats" maxlength="1000"></textarea></label>
+                <label>Zona <input id="artist-area" maxlength="300" /></label>
+                <label>Enlaces <textarea id="artist-links" maxlength="3000"></textarea></label>
+                <label>Tarifas y condiciones privadas <textarea id="artist-pricingNotes" maxlength="3000"></textarea></label>
+                <label>Pendiente de confirmar <textarea id="artist-missing" maxlength="2000"></textarea></label>
+                <label>Notas privadas <textarea id="artist-notes" maxlength="4000"></textarea></label>
+                <label>Descripción para cliente <textarea id="artist-clientDescription" maxlength="2000"></textarea></label>
+                <label>Precio orientativo autorizado <input id="artist-clientPrice" maxlength="300" /></label>
+                <label>Estado
+                  <select id="artist-status">
+                    <option value="pending_review">Pendiente</option>
+                    <option value="approved">Aprobado para presupuestos</option>
+                    <option value="declined">Descartado</option>
+                  </select>
+                </label>
+                <button class="button secondary" type="submit">Guardar ficha</button>
+                <label>Precio de venta para este evento (€)
+                  <input id="artistEventPrice" type="number" min="0" max="1000000" step="0.01" />
+                </label>
+                <button class="button" id="addArtistItem" type="button" disabled>Añadir al presupuesto</button>
+              </form>
+              <details class="artist-import">
+                <summary>Importar fichas del registro privado</summary>
+                <p>Selecciona el archivo exportado del registro. Por defecto se conservan las fichas existentes.</p>
+                <label>Archivo JSON privado <input id="artistImportFile" type="file" accept=".json,application/json" /></label>
+                <label class="switch"><span>Actualizar datos privados de fichas existentes</span><input id="updateExistingArtists" type="checkbox" /></label>
+                <p>Esta opción puede sustituir datos privados editados aquí. Si cambian, la ficha vuelve a revisión. Se conservan la descripción y el precio para cliente.</p>
+                <button class="button secondary" id="importArtists" type="button" disabled>Importar fichas nuevas</button>
+              </details>
+              <p id="artistStatus" role="status" aria-live="polite"></p>
+            </div>
+          </details>
         </section>
 
         <section class="panel">

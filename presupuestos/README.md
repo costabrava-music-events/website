@@ -8,8 +8,11 @@ solo permite la cuenta administradora configurada en Firebase.
 - `styles.css`: disseny de pantalla i impressio.
 - `app.js`: editor, borrador local y guardado del histórico en Firestore.
 - `../firestore.rules`: acceso privado y validación de los presupuestos.
+- **Consultar artistas colaboradores** permite buscar fichas privadas, revisarlas y añadir una partida con un precio confirmado para el evento. La importación desde el registro se explica en `../docs/artist-network.md`.
 
 ## Borrador local e histórico
+
+El panel de presupuestos guardados empieza plegado. Su control permite abrirlo y cerrarlo sin cambiar el presupuesto en curso.
 
 - El borrador local se carga después de confirmar el usuario de Google y se guarda en una clave separada por su UID.
 - Cada borrador local caduca tras 30 días sin volver a guardarlo o abrirlo. El histórico de Firestore conserva sus propias reglas y no se elimina al descartar el borrador local.

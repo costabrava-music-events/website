@@ -40,6 +40,30 @@
       "required": true,
       "timeout": 30,
       "cwd": "."
+    },
+    {
+      "name": "Private artist catalog and quote integration",
+      "argv": ["node", "--test", "presupuestos/artist-catalog.test.mjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Private artist catalog UI syntax",
+      "argv": ["node", "--check", "presupuestos/artist-catalog-ui.mjs"],
+      "kind": "static",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Private artist registry",
+      "argv": ["sh", "scripts/artist_network/verify.sh"],
+      "kind": "test",
+      "required": true,
+      "timeout": 60,
+      "cwd": "."
     }
   ],
   "protected": [
