@@ -44,28 +44,25 @@
 })();
 
 /**
- * Swipers keep controls for artists and partners. The video gallery
- * stays still so automatic slide changes cannot interrupt video playback.
+ * Artist and partner carousels autoplay unless reduced motion is preferred.
+ * The video gallery stays still so slide changes cannot interrupt playback.
  */
 (() => {
-  if (typeof Swiper === "undefined" || !window.CBMECarouselMotion) return;
+  if (typeof Swiper === "undefined") return;
 
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  let storage;
-  try { storage = window.localStorage; } catch { /* Storage is optional. */ }
   const breakpoints = {
     640: { slidesPerView: 2.0, spaceBetween: 16 },
     1024: { slidesPerView: 3.0, spaceBetween: 18 },
     1280: { slidesPerView: 4.0, spaceBetween: 20 },
   };
 
-  const initialize = (selector, options, motionToggle = true) => {
+  const initialize = (selector, options, shouldAutoplay = true) => {
     const el = document.querySelector(selector);
     if (!el) return;
 
     const autoplayOptions = options.autoplay;
-    const enabled = motionToggle &&
-      window.CBMECarouselMotion.initialEnabled(Boolean(reducedMotion?.matches), storage, el.id);
+    const enabled = Boolean(autoplayOptions) && shouldAutoplay && !Boolean(reducedMotion?.matches);
     const swiper = new Swiper(el, {
       ...options,
       keyboard: { enabled: true, onlyInViewport: true, pageUpDown: false },
@@ -74,9 +71,12 @@
         enabled,
       },
     });
-    if (motionToggle) {
-      const button = el.parentElement.querySelector("[data-swiper-toggle]");
-      window.CBMECarouselMotion.bindMotion({ swiper, button, media: reducedMotion, storage, id: el.id, enabled });
+    if (autoplayOptions && shouldAutoplay) {
+      reducedMotion?.addEventListener?.("change", (event) => {
+        swiper.params.autoplay.enabled = !event.matches;
+        if (event.matches) swiper.autoplay.stop();
+        else swiper.autoplay.start();
+      });
     }
   };
 
@@ -235,7 +235,6 @@ window.cbmeApp = function cbmeApp() {
       proposal_copy:
         "Cuéntanos la fecha, el espacio y el número de invitados. Te responderemos con una propuesta clara y ajustada a tu celebración.",
       proposal_cta: "Pedir propuesta",
-      carousel_motion: "Movimiento automático",
       partners_title: "Artistas",
       partners_copy:
         "Colaboramos con DJs, bandas y propuestas en vivo para crear experiencias musicales a medida en cada evento.",
@@ -322,7 +321,6 @@ window.cbmeApp = function cbmeApp() {
       proposal_title: "Vols que preparem la teva proposta?",
       proposal_copy: "Explica'ns la data, l'espai i el nombre de convidats. Et respondrem amb una proposta clara i ajustada a la teva celebració.",
       proposal_cta: "Demanar proposta",
-      carousel_motion: "Moviment automàtic",
       partners_title: "Artistes",
       partners_copy: "Col·laborem amb DJs, bandes i propostes en directe per crear experiències musicals a mida a cada esdeveniment.",
       event_partners_title: "Partners",
@@ -405,7 +403,6 @@ window.cbmeApp = function cbmeApp() {
       proposal_title: "Planning a destination wedding or event?",
       proposal_copy: "Tell us your date, venue and guest count. We will come back with a clear proposal tailored to your celebration.",
       proposal_cta: "Request a proposal",
-      carousel_motion: "Automatic movement",
       partners_title: "Artists",
       partners_copy: "We collaborate with DJs, bands and live acts to create tailor-made music experiences for every event.",
       event_partners_title: "Partners",

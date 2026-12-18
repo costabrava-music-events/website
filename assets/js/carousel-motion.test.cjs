@@ -2,103 +2,91 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { test } = require("node:test");
 const vm = require("node:vm");
-const motion = require("./carousel-motion.js");
-const { initialEnabled, bindMotion } = require("./carousel-motion.js");
 
-test("reduced motion overrides saved autoplay and a pause survives reload", () => {
-  const values = new Map();
-  const storage = { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value) };
-  const listeners = {};
-  const attrs = {};
-  const button = {
-    setAttribute: (key, value) => { attrs[key] = value; },
-    addEventListener: (key, fn) => { listeners[key] = fn; },
+const homepages = ["index.html", "ca/index.html", "en/index.html", "fr/index.html", "de/index.html"];
+const carouselSection = () => {
+  const source = readFileSync("assets/js/main.js", "utf8");
+  return source.slice(source.indexOf("/**\n * Artist and partner carousels"), source.indexOf("/**\n * AOS init"));
+};
+
+function initializeCarousels(reducedMotion = false) {
+  const elements = new Map([
+    [".js-gallery-swiper", { id: "moments" }],
+    [".js-partners-swiper", { id: "artists" }],
+    [".js-event-partners-swiper", { id: "event-partners" }],
+  ]);
+  const listeners = [];
+  const media = {
+    matches: reducedMotion,
+    addEventListener: (_name, listener) => listeners.push(listener),
   };
-  let playing = true;
-  const swiper = { params: { autoplay: {} }, autoplay: {
-    start: () => { playing = true; }, stop: () => { playing = false; },
-  } };
-  const media = { addEventListener: (key, fn) => { listeners[key] = fn; } };
-  assert.equal(initialEnabled(true, storage, "artists"), false);
-  assert.equal(initialEnabled(false, storage, "artists"), true);
-  bindMotion({ swiper, button, media, storage, id: "artists", enabled: true });
-  listeners.click();
-  assert.equal(playing, false);
-  assert.equal(attrs["aria-pressed"], "false");
-  assert.equal(initialEnabled(false, storage, "artists"), false);
-  assert.equal(initialEnabled(false, storage, "other"), true);
-  listeners.click();
-  assert.equal(playing, true);
-  listeners.change({ matches: true });
-  assert.equal(playing, false);
-  assert.equal(initialEnabled(true, storage, "artists"), false);
-});
 
-test("homepages keep partner motion controls and autoplay muted videos in a stationary gallery", () => {
-  for (const path of ["index.html", "ca/index.html", "en/index.html", "fr/index.html", "de/index.html"]) {
+  function Swiper(element, configuration) {
+    element.configuration = configuration;
+    element.startCount = 0;
+    element.stopCount = 0;
+    this.params = configuration;
+    this.autoplay = {
+      start: () => { element.startCount += 1; },
+      stop: () => { element.stopCount += 1; },
+    };
+  }
+
+  vm.runInNewContext(carouselSection(), {
+    Swiper,
+    window: { matchMedia: () => media },
+    document: { querySelector: (selector) => elements.get(selector) || null },
+  });
+
+  return { elements, listeners };
+}
+
+test("all homepage locales remove motion buttons and keep autoplay video controls", () => {
+  const motionButtonCopy = /data-swiper-toggle|cbme-swiper-toggle|Movimiento automático|Moviment automàtic|Automatic movement|Défilement automatique|Automatische Bewegung/;
+
+  for (const path of homepages) {
     const html = readFileSync(path, "utf8");
-    assert.ok(html.indexOf("assets/js/carousel-motion.js") < html.indexOf("assets/js/main.js"));
-    assert.equal((html.match(/data-swiper-toggle/g) || []).length, 2);
-    assert.doesNotMatch(html, /data-swiper-toggle[^>]*aria-controls="moments-carousel"/);
-    for (const video of html.matchAll(/<video\b([^>]*)>/g)) {
-      assert.match(video[1], /\bcontrols\b/);
-      assert.match(video[1], /\bautoplay\b/);
-      assert.match(video[1], /\bmuted\b/);
-      assert.match(video[1], /\bloop\b/);
-      assert.match(video[1], /\bplaysinline\b/);
-      assert.match(video[1], /preload="auto"/);
+    assert.doesNotMatch(html, motionButtonCopy, `${path} has no automatic-motion button`);
+    assert.doesNotMatch(html, /carousel-motion\.js/);
+
+    const videos = [...html.matchAll(/<video\b([^>]*)>/g)];
+    assert.equal(videos.length, 4, `${path} keeps all four performance videos`);
+    for (const [, attributes] of videos) {
+      for (const attribute of ["autoplay", "muted", "loop", "playsinline", "controls"]) {
+        assert.match(attributes, new RegExp(`\\b${attribute}\\b`), `${path} video keeps ${attribute}`);
+      }
+      assert.match(attributes, /preload="auto"/);
     }
   }
+
+  assert.doesNotMatch(readFileSync("assets/js/main.js", "utf8"), /carousel_motion|CBMECarouselMotion|data-swiper-toggle/);
+  assert.doesNotMatch(readFileSync("assets/css/styles.css", "utf8"), /cbme-swiper-toggle/);
 });
 
-test("the video gallery does not enable carousel autoplay", () => {
-  const source = readFileSync("assets/js/main.js", "utf8");
-  const section = source.slice(source.indexOf("/**\n * Swipers"), source.indexOf("/**\n * AOS init"));
-  const bindings = [];
-  const carouselMotion = {
-    ...motion,
-    bindMotion: (configuration) => bindings.push(configuration),
-  };
-  const gallery = { id: "moments", parentElement: { querySelector: () => null } };
-  let options;
-  function Swiper(_element, configuration) {
-    options = configuration;
-    this.params = configuration;
-    this.autoplay = { start() {}, stop() {} };
-  }
-  vm.runInNewContext(section, {
-    Swiper,
-    window: {
-      CBMECarouselMotion: carouselMotion,
-      localStorage: { getItem: () => null },
-      matchMedia: () => ({ matches: false }),
-    },
-    document: {
-      querySelector: (selector) => selector === ".js-gallery-swiper" ? gallery : null,
-    },
-  });
-  assert.equal(options.autoplay.enabled, false);
-  assert.equal(bindings.length, 0);
+test("artist and partner carousels autoplay while the performance gallery stays still", () => {
+  const { elements, listeners } = initializeCarousels();
+  assert.equal(elements.get(".js-gallery-swiper").configuration.autoplay.enabled, false);
+  assert.equal(elements.get(".js-partners-swiper").configuration.autoplay.enabled, true);
+  assert.equal(elements.get(".js-event-partners-swiper").configuration.autoplay.enabled, true);
+  assert.equal(listeners.length, 2);
 });
 
-test("the homepage initializer uses the persisted preference", () => {
-  const source = readFileSync("assets/js/main.js", "utf8");
-  const section = source.slice(source.indexOf("/**\n * Swipers"), source.indexOf("/**\n * AOS init"));
-  const attrs = {}, handlers = {}, values = new Map([["cbme-carousel-motion:artists", "off"]]);
-  const button = { setAttribute: (key, value) => { attrs[key] = value; }, addEventListener: (key, fn) => { handlers[key] = fn; } };
-  const element = { id: "artists", parentElement: { querySelector: () => button } };
-  const storage = { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value) };
-  let options;
-  function Swiper(_element, config) {
-    options = config;
-    this.params = config;
-    this.autoplay = { start() {}, stop() {} };
-  }
-  vm.runInNewContext(section, { Swiper, window: { CBMECarouselMotion: motion, localStorage: storage,
-    matchMedia: () => ({ matches: false }) }, document: { querySelector: (selector) =>
-    selector === ".js-partners-swiper" ? element : null } });
-  assert.equal(options.autoplay.enabled, false);
-  assert.equal(attrs["aria-pressed"], "false");
-  handlers.click();
-  assert.equal(values.get("cbme-carousel-motion:artists"), "on");
+test("carousel autoplay follows changes to the system reduced-motion preference", () => {
+  const { elements, listeners } = initializeCarousels(true);
+  const artists = elements.get(".js-partners-swiper");
+  const partners = elements.get(".js-event-partners-swiper");
+
+  assert.equal(artists.configuration.autoplay.enabled, false);
+  assert.equal(partners.configuration.autoplay.enabled, false);
+  for (const listener of listeners) listener({ matches: false });
+  assert.equal(artists.configuration.autoplay.enabled, true);
+  assert.equal(partners.configuration.autoplay.enabled, true);
+  assert.equal(artists.startCount, 1);
+  assert.equal(partners.startCount, 1);
+
+  for (const listener of listeners) listener({ matches: true });
+  assert.equal(artists.configuration.autoplay.enabled, false);
+  assert.equal(partners.configuration.autoplay.enabled, false);
+  assert.equal(artists.stopCount, 1);
+  assert.equal(partners.stopCount, 1);
 });
