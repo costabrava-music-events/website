@@ -29,7 +29,7 @@ function runWithPreference(preference, search = "", referrer = "") {
   return { calls, window };
 }
 
-function renderConsent(language) {
+function renderConsent(language, preference = null) {
   const bodyChildren = [];
   const control = {
     dataset: { choice: "denied" },
@@ -66,7 +66,7 @@ function renderConsent(language) {
   };
   const window = {
     location: { hostname: "costabravamusicevents.com", origin: "https://costabravamusicevents.com", pathname: `/${language}/contact.html`, search: "" },
-    localStorage: { getItem: () => null },
+    localStorage: { getItem: () => preference },
     sessionStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
     addEventListener() {},
   };
@@ -124,11 +124,11 @@ test("sanitizes referrers and omits link text and URLs from contact events", () 
   }
 });
 
-test("renders the consent notice and settings in French and German", () => {
+test("renders localized consent choices without a persistent footer control", () => {
   const expected = {
     fr: [
       "Préférences d’analyse",
-      "Si vous y consentez, nous utilisons Google Analytics pour mesurer les visites et les demandes.",
+      "Si vous y consentez, nous utilisons Google Analytics pour mesurer les visites et les demandes. Le formulaire de contact reste disponible.",
       "Accepter l’analyse",
       "Refuser l’analyse",
       "Paramétrer",
@@ -138,7 +138,7 @@ test("renders the consent notice and settings in French and German", () => {
     ],
     de: [
       "Analyse-Einstellungen",
-      "Wenn Sie zustimmen, verwenden wir Google Analytics, um Besuche und Anfragen zu messen.",
+      "Wenn Sie zustimmen, verwenden wir Google Analytics, um Besuche und Anfragen zu messen. Das Kontaktformular bleibt verfügbar.",
       "Analyse erlauben",
       "Analyse ablehnen",
       "Einstellungen",
@@ -150,10 +150,15 @@ test("renders the consent notice and settings in French and German", () => {
 
   for (const [language, [title, description, accept, reject, configure, option, save, cancel]] of Object.entries(expected)) {
     const { bodyChildren } = renderConsent(language);
-    const [settings, banner, dialog] = bodyChildren;
-    assert.equal(settings.textContent, title);
+    const [banner, dialog] = bodyChildren;
+    assert.equal(bodyChildren.length, 2);
     assert.equal(banner.attributes["aria-label"], title);
+    assert.ok(banner.innerHTML.includes(title));
     for (const copy of [description, accept, reject, configure]) assert.ok(banner.innerHTML.includes(copy));
     for (const copy of [description, option, save, cancel]) assert.ok(dialog.innerHTML.includes(copy));
+
+    const savedChoice = renderConsent(language, "denied");
+    assert.equal(savedChoice.bodyChildren.length, 2);
+    assert.equal(savedChoice.bodyChildren[0].hidden, true);
   }
 });

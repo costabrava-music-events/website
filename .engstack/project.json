@@ -10,6 +10,14 @@
       "cwd": "."
     },
     {
+      "name": "Analytics consent and contact browser flow",
+      "argv": ["node", "--test", "tests/contact-form.e2e.test.cjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 120,
+      "cwd": "."
+    },
+    {
       "name": "Private events trifold credentials",
       "argv": ["python3", "scripts/print/verify_trifold_credentials.py"],
       "kind": "test",

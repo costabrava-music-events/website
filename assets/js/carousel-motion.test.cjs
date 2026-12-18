@@ -34,17 +34,51 @@ test("reduced motion overrides saved autoplay and a pause survives reload", () =
   assert.equal(initialEnabled(true, storage, "artists"), false);
 });
 
-test("homepages load motion controls and keep videos opt-in", () => {
-  for (const path of ["index.html", "ca/index.html", "en/index.html"]) {
+test("homepages keep partner motion controls and autoplay muted videos in a stationary gallery", () => {
+  for (const path of ["index.html", "ca/index.html", "en/index.html", "fr/index.html", "de/index.html"]) {
     const html = readFileSync(path, "utf8");
     assert.ok(html.indexOf("assets/js/carousel-motion.js") < html.indexOf("assets/js/main.js"));
-    assert.equal((html.match(/data-swiper-toggle/g) || []).length, 3);
+    assert.equal((html.match(/data-swiper-toggle/g) || []).length, 2);
+    assert.doesNotMatch(html, /data-swiper-toggle[^>]*aria-controls="moments-carousel"/);
     for (const video of html.matchAll(/<video\b([^>]*)>/g)) {
       assert.match(video[1], /\bcontrols\b/);
-      assert.match(video[1], /preload="none"/);
-      assert.doesNotMatch(video[1], /\bautoplay\b/);
+      assert.match(video[1], /\bautoplay\b/);
+      assert.match(video[1], /\bmuted\b/);
+      assert.match(video[1], /\bloop\b/);
+      assert.match(video[1], /\bplaysinline\b/);
+      assert.match(video[1], /preload="auto"/);
     }
   }
+});
+
+test("the video gallery does not enable carousel autoplay", () => {
+  const source = readFileSync("assets/js/main.js", "utf8");
+  const section = source.slice(source.indexOf("/**\n * Swipers"), source.indexOf("/**\n * AOS init"));
+  const bindings = [];
+  const carouselMotion = {
+    ...motion,
+    bindMotion: (configuration) => bindings.push(configuration),
+  };
+  const gallery = { id: "moments", parentElement: { querySelector: () => null } };
+  let options;
+  function Swiper(_element, configuration) {
+    options = configuration;
+    this.params = configuration;
+    this.autoplay = { start() {}, stop() {} };
+  }
+  vm.runInNewContext(section, {
+    Swiper,
+    window: {
+      CBMECarouselMotion: carouselMotion,
+      localStorage: { getItem: () => null },
+      matchMedia: () => ({ matches: false }),
+    },
+    document: {
+      querySelector: (selector) => selector === ".js-gallery-swiper" ? gallery : null,
+    },
+  });
+  assert.equal(options.autoplay.enabled, false);
+  assert.equal(bindings.length, 0);
 });
 
 test("the homepage initializer uses the persisted preference", () => {

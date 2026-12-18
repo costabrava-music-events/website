@@ -333,37 +333,37 @@
     const texts = {
       es: {
         title: "Preferencias de analítica",
-        description: "Si aceptas, usamos Google Analytics para medir visitas y consultas. Puedes cambiar tu elección cuando quieras. El formulario funciona igualmente.",
+        description: "Si aceptas, usamos Google Analytics para medir visitas y consultas. El formulario funciona igualmente.",
         accept: "Aceptar analítica", reject: "Rechazar analítica", configure: "Configurar",
-        settings: "Preferencias de analítica", option: "Permitir Google Analytics",
+        option: "Permitir Google Analytics",
         save: "Guardar preferencias", cancel: "Cancelar",
       },
       ca: {
         title: "Preferències d’analítica",
-        description: "Si ho acceptes, fem servir Google Analytics per mesurar visites i consultes. Pots canviar la tria quan vulguis. El formulari continua disponible.",
+        description: "Si ho acceptes, fem servir Google Analytics per mesurar visites i consultes. El formulari continua disponible.",
         accept: "Acceptar analítica", reject: "Rebutjar analítica", configure: "Configurar",
-        settings: "Preferències d’analítica", option: "Permetre Google Analytics",
+        option: "Permetre Google Analytics",
         save: "Desar preferències", cancel: "Cancel·lar",
       },
       en: {
         title: "Analytics preferences",
-        description: "If you agree, we use Google Analytics to measure visits and inquiries. You can change your choice at any time. The contact form remains available.",
+        description: "If you agree, we use Google Analytics to measure visits and inquiries. The contact form remains available.",
         accept: "Accept analytics", reject: "Reject analytics", configure: "Configure",
-        settings: "Analytics preferences", option: "Allow Google Analytics",
+        option: "Allow Google Analytics",
         save: "Save preferences", cancel: "Cancel",
       },
       fr: {
         title: "Préférences d’analyse",
-        description: "Si vous y consentez, nous utilisons Google Analytics pour mesurer les visites et les demandes. Vous pouvez modifier votre choix à tout moment. Le formulaire de contact reste disponible.",
+        description: "Si vous y consentez, nous utilisons Google Analytics pour mesurer les visites et les demandes. Le formulaire de contact reste disponible.",
         accept: "Accepter l’analyse", reject: "Refuser l’analyse", configure: "Paramétrer",
-        settings: "Préférences d’analyse", option: "Autoriser Google Analytics",
+        option: "Autoriser Google Analytics",
         save: "Enregistrer mes préférences", cancel: "Annuler",
       },
       de: {
         title: "Analyse-Einstellungen",
-        description: "Wenn Sie zustimmen, verwenden wir Google Analytics, um Besuche und Anfragen zu messen. Sie können Ihre Auswahl jederzeit ändern. Das Kontaktformular bleibt verfügbar.",
+        description: "Wenn Sie zustimmen, verwenden wir Google Analytics, um Besuche und Anfragen zu messen. Das Kontaktformular bleibt verfügbar.",
         accept: "Analyse erlauben", reject: "Analyse ablehnen", configure: "Einstellungen",
-        settings: "Analyse-Einstellungen", option: "Google Analytics zulassen",
+        option: "Google Analytics zulassen",
         save: "Einstellungen speichern", cancel: "Abbrechen",
       },
     };
@@ -397,7 +397,6 @@
       .cbme-consent-dialog { max-width:min(480px,calc(100% - 24px)); border:1px solid #aebaca; border-radius:14px; padding:22px; }
       .cbme-consent-dialog::backdrop { background:#0008; }
       .cbme-consent-dialog label { display:flex; align-items:center; gap:8px; margin:0 0 16px; }
-      .cbme-consent-settings { display:inline-block; margin:10px; text-decoration:underline; }
       .cbme-consent[hidden], .cbme-consent [hidden] { display:none !important; }
     `;
     document.head.appendChild(style);
@@ -418,18 +417,11 @@
       <label><input type="checkbox" data-analytics-option> ${t.option}</label>
       <div class="cbme-consent-actions"><button type="button" data-save>${t.save}</button>
       <button type="button" data-cancel>${t.cancel}</button></div>`;
-    const settings = document.createElement("button");
-    settings.type = "button";
-    settings.className = "cbme-consent cbme-consent-settings";
-    settings.textContent = t.settings;
-    const mount = document.querySelector("footer") || document.body;
-    mount.appendChild(settings);
     document.body.appendChild(banner);
     document.body.appendChild(dialog);
 
     const render = () => {
       banner.hidden = Boolean(choice);
-      settings.hidden = !choice;
     };
     const choose = (value, persist = true) => {
       choice = value;
@@ -448,11 +440,9 @@
       button.addEventListener("click", () => choose(button.dataset.choice));
     });
     banner.querySelector("[data-configure]").addEventListener("click", open);
-    settings.addEventListener("click", open);
     dialog.querySelector("[data-save]").addEventListener("click", () => {
       choose(dialog.querySelector("[data-analytics-option]").checked ? "granted" : "denied");
       dialog.close();
-      settings.focus();
     });
     dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
     window.addEventListener("storage", (event) => {
