@@ -29,6 +29,51 @@ function runWithPreference(preference, search = "", referrer = "") {
   return { calls, window };
 }
 
+function renderConsent(language) {
+  const bodyChildren = [];
+  const control = {
+    dataset: { choice: "denied" },
+    addEventListener() {},
+    focus() {},
+  };
+  const checkbox = { checked: false };
+  const elements = [];
+  const document = {
+    documentElement: { lang: "es" },
+    cookie: "",
+    referrer: "",
+    head: { appendChild() {} },
+    body: { appendChild: (element) => bodyChildren.push(element) },
+    createElement(tagName) {
+      const element = {
+        tagName,
+        attributes: {},
+        hidden: false,
+        setAttribute(name, value) { this.attributes[name] = value; },
+        addEventListener() {},
+        querySelector(selector) {
+          return selector === "[data-analytics-option]" ? checkbox : control;
+        },
+        querySelectorAll() { return [control, control]; },
+        showModal() {},
+        close() {},
+        focus() {},
+      };
+      elements.push(element);
+      return element;
+    },
+    querySelector() { return null; },
+  };
+  const window = {
+    location: { hostname: "costabravamusicevents.com", origin: "https://costabravamusicevents.com", pathname: `/${language}/contact.html`, search: "" },
+    localStorage: { getItem: () => null },
+    sessionStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
+    addEventListener() {},
+  };
+  vm.runInNewContext(source, { window, document, URL, URLSearchParams, Date });
+  return { bodyChildren, elements };
+}
+
 test("does not load analytics or read attribution before consent", () => {
   for (const preference of [null, "denied", "invalid"]) {
     const { calls, window } = runWithPreference(preference);
@@ -76,5 +121,39 @@ test("sanitizes referrers and omits link text and URLs from contact events", () 
   for (const [, , params] of events) {
     assert.equal(params.link_url, undefined);
     assert.equal(params.link_text, undefined);
+  }
+});
+
+test("renders the consent notice and settings in French and German", () => {
+  const expected = {
+    fr: [
+      "Préférences d’analyse",
+      "Si vous y consentez, nous utilisons Google Analytics pour mesurer les visites et les demandes.",
+      "Accepter l’analyse",
+      "Refuser l’analyse",
+      "Paramétrer",
+      "Autoriser Google Analytics",
+      "Enregistrer mes préférences",
+      "Annuler",
+    ],
+    de: [
+      "Analyse-Einstellungen",
+      "Wenn Sie zustimmen, verwenden wir Google Analytics, um Besuche und Anfragen zu messen.",
+      "Analyse erlauben",
+      "Analyse ablehnen",
+      "Einstellungen",
+      "Google Analytics zulassen",
+      "Einstellungen speichern",
+      "Abbrechen",
+    ],
+  };
+
+  for (const [language, [title, description, accept, reject, configure, option, save, cancel]] of Object.entries(expected)) {
+    const { bodyChildren } = renderConsent(language);
+    const [settings, banner, dialog] = bodyChildren;
+    assert.equal(settings.textContent, title);
+    assert.equal(banner.attributes["aria-label"], title);
+    for (const copy of [description, accept, reject, configure]) assert.ok(banner.innerHTML.includes(copy));
+    for (const copy of [description, option, save, cancel]) assert.ok(dialog.innerHTML.includes(copy));
   }
 });

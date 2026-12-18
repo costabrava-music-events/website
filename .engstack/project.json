@@ -50,6 +50,14 @@
       "cwd": "."
     },
     {
+      "name": "Localized public routes and SEO metadata",
+      "argv": ["python3", "scripts/sync_locale_routes.py"],
+      "kind": "test",
+      "required": true,
+      "timeout": 60,
+      "cwd": "."
+    },
+    {
       "name": "Saved quote panel toggle behavior",
       "argv": ["node", "--test", "presupuestos/saved-quotes-toggle.test.mjs"],
       "kind": "test",

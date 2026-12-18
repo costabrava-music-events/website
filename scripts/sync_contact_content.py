@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate static contact copy and check the four public forms."""
+"""Generate static contact copy and check the public contact forms."""
 import argparse
 import html
 from html.parser import HTMLParser

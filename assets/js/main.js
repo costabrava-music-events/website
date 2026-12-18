@@ -153,7 +153,7 @@ window.cbmeApp = function cbmeApp() {
 };
 
 /**
- * Basic i18n (ES/CA/EN) for static text content.
+ * Basic i18n for static home-page controls and contact form copy.
  */
 (() => {
   const selector = document.querySelector("#language-selector");
@@ -162,10 +162,10 @@ window.cbmeApp = function cbmeApp() {
   const canUseCanonicalUrls = () =>
     window.location.protocol === "http:" || window.location.protocol === "https:";
   const isStaticLocalePath = (path) =>
-    path.endsWith("/ca/") || path.endsWith("/ca/index.html") || path.endsWith("/en/") || path.endsWith("/en/index.html");
+    ["ca", "en", "fr", "de"].some((locale) => path.startsWith(`/${locale}/`));
   const goToCanonicalLocale = (locale, mode = "assign") => {
     if (!canUseCanonicalUrls()) return false;
-    const localePath = { es: "/", ca: "/ca/", en: "/en/" }[locale];
+    const localePath = { es: "/", ca: "/ca/", en: "/en/", fr: "/fr/", de: "/de/" }[locale];
     if (!localePath) return false;
     const current = new URL(window.location.href);
     const target = new URL(localePath, current.origin);
@@ -186,16 +186,22 @@ window.cbmeApp = function cbmeApp() {
     es: "es/guias-locales.html",
     ca: "ca/guies-locals.html",
     en: "en/local-guides.html",
+    fr: "fr/local-guides.html",
+    de: "de/local-guides.html",
   };
   const blogHub = {
     es: "es/blog.html",
     ca: "ca/blog.html",
     en: "en/blog.html",
+    fr: "fr/blog.html",
+    de: "de/blog.html",
   };
   const serviceLinks = {
     es: { dj: "es/dj-bodas-costa-brava.html", sound: "es/alquiler-sonido-eventos-girona.html", decor: "es/decoracion-eventos-costa-brava.html", privateEvents: "es/musica-eventos-privados-girona.html" },
     ca: { dj: "ca/dj-bodas-costa-brava.html", sound: "ca/alquiler-sonido-eventos-girona.html", decor: "ca/decoracion-eventos-costa-brava.html", privateEvents: "ca/musica-eventos-privados-girona.html" },
     en: { dj: "en/dj-bodas-costa-brava.html", sound: "en/alquiler-sonido-eventos-girona.html", decor: "en/decoracion-eventos-costa-brava.html", privateEvents: "en/musica-eventos-privados-girona.html" },
+    fr: { dj: "fr/dj-bodas-costa-brava.html", sound: "fr/alquiler-sonido-eventos-girona.html", decor: "fr/decoracion-eventos-costa-brava.html", privateEvents: "fr/musica-eventos-privados-girona.html" },
+    de: { dj: "de/dj-bodas-costa-brava.html", sound: "de/alquiler-sonido-eventos-girona.html", decor: "de/decoracion-eventos-costa-brava.html", privateEvents: "de/musica-eventos-privados-girona.html" },
   };
 
   const translations = {
@@ -456,6 +462,10 @@ window.cbmeApp = function cbmeApp() {
       footer_rights:
         '© <span x-text="new Date().getFullYear()"></span> Costa Brava Music Events. All rights reserved.',
     },
+    // The French and German homepages contain complete localized static copy.
+    // Keep their static text intact while sharing the contact form and selector behavior.
+    fr: { ...(window.CBME_CONTACT_COPY?.fr || {}) },
+    de: { ...(window.CBME_CONTACT_COPY?.de || {}) },
   };
 
   const applyLanguage = (lang) => {
@@ -470,28 +480,29 @@ window.cbmeApp = function cbmeApp() {
       else button.removeAttribute("aria-current");
     });
 
-    document.title = dict.page_title;
+    if (dict.page_title) document.title = dict.page_title;
     const titleNode = document.querySelector("#page-title");
-    if (titleNode) titleNode.textContent = dict.page_title;
+    if (titleNode && dict.page_title) titleNode.textContent = dict.page_title;
 
     const metaDescription = document.querySelector("#meta-description");
-    if (metaDescription) metaDescription.setAttribute("content", dict.meta_description);
+    if (metaDescription && dict.meta_description) metaDescription.setAttribute("content", dict.meta_description);
 
     const metaOgTitle = document.querySelector("#meta-og-title");
-    if (metaOgTitle) metaOgTitle.setAttribute("content", dict.meta_og_title);
+    if (metaOgTitle && dict.meta_og_title) metaOgTitle.setAttribute("content", dict.meta_og_title);
 
     const metaOgDescription = document.querySelector("#meta-og-description");
-    if (metaOgDescription) metaOgDescription.setAttribute("content", dict.meta_og_description);
+    if (metaOgDescription && dict.meta_og_description) metaOgDescription.setAttribute("content", dict.meta_og_description);
 
     const metaTwitterTitle = document.querySelector("#meta-twitter-title");
-    if (metaTwitterTitle) metaTwitterTitle.setAttribute("content", dict.meta_og_title);
+    if (metaTwitterTitle && dict.meta_og_title) metaTwitterTitle.setAttribute("content", dict.meta_og_title);
 
     const metaTwitterDescription = document.querySelector("#meta-twitter-description");
-    if (metaTwitterDescription) metaTwitterDescription.setAttribute("content", dict.meta_og_description);
+    if (metaTwitterDescription && dict.meta_og_description) metaTwitterDescription.setAttribute("content", dict.meta_og_description);
 
     const metaOgLocale = document.querySelector("#meta-og-locale");
     if (metaOgLocale) {
-      metaOgLocale.setAttribute("content", { es: "es_ES", ca: "ca_ES", en: "en_GB" }[locale]);
+      const ogLocale = { es: "es_ES", ca: "ca_ES", en: "en_GB", fr: "fr_FR", de: "de_DE" }[locale];
+      if (ogLocale) metaOgLocale.setAttribute("content", ogLocale);
     }
 
     document.querySelectorAll("[data-i18n]").forEach((node) => {
@@ -507,9 +518,9 @@ window.cbmeApp = function cbmeApp() {
     });
 
     const guidesLink = document.querySelector("#local-guides-link");
-    if (guidesLink) guidesLink.setAttribute("href", localHref(guidesHub[locale]));
+    if (guidesLink && guidesHub[locale]) guidesLink.setAttribute("href", localHref(guidesHub[locale]));
     const blogLink = document.querySelector("#blog-link");
-    if (blogLink) blogLink.setAttribute("href", localHref(blogHub[locale]));
+    if (blogLink && blogHub[locale]) blogLink.setAttribute("href", localHref(blogHub[locale]));
     document.querySelectorAll("[data-service-link]").forEach((node) => {
       const key = node.getAttribute("data-service-link");
       const href = serviceLinks[locale] && serviceLinks[locale][key];
@@ -530,8 +541,9 @@ window.cbmeApp = function cbmeApp() {
     }
     try {
       const path = window.location.pathname;
-      if (path.endsWith("/ca/") || path.endsWith("/ca/index.html")) return "ca";
-      if (path.endsWith("/en/") || path.endsWith("/en/index.html")) return "en";
+      for (const locale of ["ca", "en", "fr", "de"]) {
+        if (path.startsWith(`/${locale}/`)) return locale;
+      }
     } catch (_error) {
       // ignore path errors
     }

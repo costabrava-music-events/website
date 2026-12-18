@@ -14,10 +14,12 @@
       content="DJ, música en vivo, sonido e iluminación para bodas y eventos privados en Costa Brava y Girona. Producción técnica y musical a medida."
     />
     <link rel="canonical" href="https://costabravamusicevents.com/" />
-    <link rel="alternate" href="https://costabravamusicevents.com/" hreflang="es" />
-    <link rel="alternate" href="https://costabravamusicevents.com/ca/" hreflang="ca" />
-    <link rel="alternate" href="https://costabravamusicevents.com/en/" hreflang="en" />
-    <link rel="alternate" href="https://costabravamusicevents.com/" hreflang="x-default" />
+    <link rel="alternate" hreflang="es" href="https://costabravamusicevents.com/" />
+    <link rel="alternate" hreflang="ca" href="https://costabravamusicevents.com/ca/" />
+    <link rel="alternate" hreflang="en" href="https://costabravamusicevents.com/en/" />
+    <link rel="alternate" hreflang="fr" href="https://costabravamusicevents.com/fr/" />
+    <link rel="alternate" hreflang="de" href="https://costabravamusicevents.com/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://costabravamusicevents.com/" />
     <link rel="sitemap" type="application/xml" href="https://costabravamusicevents.com/sitemap.xml" />
     <link rel="icon" href="./assets/img/favicon.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png" sizes="180x180" />
@@ -34,6 +36,8 @@
     <meta id="meta-og-locale" property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="ca_ES" />
     <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="de_DE" />
     <meta property="og:image" content="https://costabravamusicevents.com/assets/img/logo-transparente.png" />
     <meta property="og:image:secure_url" content="https://costabravamusicevents.com/assets/img/logo-transparente.png" />
     <meta property="og:image:type" content="image/png" />
@@ -53,33 +57,42 @@
     <meta name="twitter:image" content="https://costabravamusicevents.com/assets/img/logo-transparente.png" />
 
     <!-- Structured data -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "@id": "https://costabravamusicevents.com/#organization",
-            "name": "Costa Brava Music Events",
-            "url": "https://costabravamusicevents.com/",
-            "logo": "https://costabravamusicevents.com/assets/img/logo-transparente.png",
-            "sameAs": ["https://instagram.com/costabrava_music_events"],
-            "email": "info@costabravamusicevents.com",
-            "telephone": ["+34687962905", "+34619840206"]
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://costabravamusicevents.com/#website",
-            "url": "https://costabravamusicevents.com/",
-            "name": "Costa Brava Music Events",
-            "inLanguage": ["es", "ca", "en"],
-            "publisher": {
-              "@id": "https://costabravamusicevents.com/#organization"
-            }
-          }
-        ]
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://costabravamusicevents.com/#organization",
+      "name": "Costa Brava Music Events",
+      "url": "https://costabravamusicevents.com/",
+      "logo": "https://costabravamusicevents.com/assets/img/logo-transparente.png",
+      "sameAs": [
+        "https://instagram.com/costabrava_music_events"
+      ],
+      "email": "info@costabravamusicevents.com",
+      "telephone": [
+        "+34687962905",
+        "+34619840206"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://costabravamusicevents.com/#website",
+      "url": "https://costabravamusicevents.com/",
+      "name": "Costa Brava Music Events",
+      "inLanguage": [
+        "es",
+        "ca",
+        "en",
+        "fr",
+        "de"
+      ],
+      "publisher": {
+        "@id": "https://costabravamusicevents.com/#organization"
       }
-    </script>
+    }
+  ]
+}</script>
 
     <!-- Preconnect (fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -163,20 +176,11 @@
           class="cbme-lang-switch inline-flex items-center gap-1 rounded-xl border border-white/35 bg-black/40 p-1 text-white shadow-lg backdrop-blur-md"
           role="group"
           aria-label="Seleccionar idioma"
-        >
-          <a href="/" class="cbme-lang-btn" lang="es" data-lang="es" aria-label="Español" aria-current="page">
-            <span class="cbme-flag cbme-flag-es" aria-hidden="true"></span>
-            <span>Español</span>
-          </a>
-          <a href="/ca/" class="cbme-lang-btn" lang="ca" data-lang="ca" aria-label="Català">
-            <span class="cbme-flag cbme-flag-ca" aria-hidden="true"></span>
-            <span>Català</span>
-          </a>
-          <a href="/en/" class="cbme-lang-btn" lang="en" data-lang="en" aria-label="English">
-            <span aria-hidden="true">🇬🇧</span>
-            <span>English</span>
-          </a>
-        </div>
+        ><a href="/" hreflang="es" lang="es" aria-label="Español" class="cbme-lang-btn is-active" aria-current="page" data-lang="es"><span class="cbme-flag cbme-flag-es" aria-hidden="true"></span><span>Español</span></a>
+          <a href="/ca/" hreflang="ca" lang="ca" aria-label="Català" class="cbme-lang-btn" data-lang="ca"><span class="cbme-flag cbme-flag-ca" aria-hidden="true"></span><span>Català</span></a>
+          <a href="/en/" hreflang="en" lang="en" aria-label="English" class="cbme-lang-btn" data-lang="en"><span class="cbme-flag cbme-flag-gb" aria-hidden="true"></span><span>English</span></a>
+          <a href="/fr/" hreflang="fr" lang="fr" aria-label="Français" class="cbme-lang-btn" data-lang="fr"><span aria-hidden="true">🇫🇷</span><span>Français</span></a>
+          <a href="/de/" hreflang="de" lang="de" aria-label="Deutsch" class="cbme-lang-btn" data-lang="de"><span aria-hidden="true">🇩🇪</span><span>Deutsch</span></a></div>
       </div>
     </div>
 
