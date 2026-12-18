@@ -44,7 +44,8 @@
 })();
 
 /**
- * Swipers (autoplay respects reduced motion and can be toggled by the visitor).
+ * Swipers keep controls for artists and partners. The video gallery
+ * stays still so automatic slide changes cannot interrupt video playback.
  */
 (() => {
   if (typeof Swiper === "undefined" || !window.CBMECarouselMotion) return;
@@ -58,12 +59,13 @@
     1280: { slidesPerView: 4.0, spaceBetween: 20 },
   };
 
-  const initialize = (selector, options) => {
+  const initialize = (selector, options, motionToggle = true) => {
     const el = document.querySelector(selector);
     if (!el) return;
 
     const autoplayOptions = options.autoplay;
-    const enabled = window.CBMECarouselMotion.initialEnabled(Boolean(reducedMotion?.matches), storage, el.id);
+    const enabled = motionToggle &&
+      window.CBMECarouselMotion.initialEnabled(Boolean(reducedMotion?.matches), storage, el.id);
     const swiper = new Swiper(el, {
       ...options,
       keyboard: { enabled: true, onlyInViewport: true, pageUpDown: false },
@@ -72,9 +74,10 @@
         enabled,
       },
     });
-    const button = el.parentElement.querySelector("[data-swiper-toggle]");
-
-    window.CBMECarouselMotion.bindMotion({ swiper, button, media: reducedMotion, storage, id: el.id, enabled });
+    if (motionToggle) {
+      const button = el.parentElement.querySelector("[data-swiper-toggle]");
+      window.CBMECarouselMotion.bindMotion({ swiper, button, media: reducedMotion, storage, id: el.id, enabled });
+    }
   };
 
   initialize(".js-gallery-swiper", {
@@ -89,7 +92,7 @@
       pauseOnMouseEnter: true,
     },
     breakpoints,
-  });
+  }, false);
 
   initialize(".js-partners-swiper", {
     loop: true,

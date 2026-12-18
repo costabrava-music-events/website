@@ -194,16 +194,19 @@ test("keeps analytics off until consent, and sends contact forms after rejection
   }
 });
 
-test("supports analytics consent, settings and revocation without reloading the form", async () => {
+test("supports consent and cross-tab revocation without a persistent footer control", async () => {
   const { page, externalRequests } = await openHomeWithFormspreeResponse(200, { preconsent: false });
   try {
     await page.getByRole("button", { name: "Aceptar analítica" }).click();
     await page.waitForFunction(() => Boolean(window.dataLayer));
     assert.equal(await page.evaluate(() => localStorage.getItem("cbme_analytics_consent_v1")), "granted");
     assert.equal(await page.evaluate(() => sessionStorage.getItem("cbme_utm_attribution") !== null), true);
-    await page.locator(".cbme-consent-settings").click();
-    await page.getByRole("checkbox", { name: "Permitir Google Analytics" }).uncheck();
-    await page.getByRole("button", { name: "Guardar preferencias" }).click();
+    assert.equal(await page.locator(".cbme-consent-settings").count(), 0);
+    await page.evaluate(() => {
+      const key = "cbme_analytics_consent_v1";
+      localStorage.setItem(key, "denied");
+      window.dispatchEvent(new StorageEvent("storage", { key, newValue: "denied" }));
+    });
     assert.equal(await page.evaluate(() => window["ga-disable-G-3LVTS738CB"]), true);
     assert.equal(await page.evaluate(() => localStorage.getItem("cbme_analytics_consent_v1")), "denied");
     assert.equal(await page.evaluate(() => sessionStorage.getItem("cbme_utm_attribution")), null);

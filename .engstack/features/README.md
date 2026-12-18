@@ -37,7 +37,7 @@
 
 ## Carruseles y contenido de contacto
 
-- Los controles de carrusel guardan la preferencia del visitante por carrusel y respetan el movimiento reducido del sistema. Los vídeos requieren reproducción manual.
+- Los carruseles de artistas y espacios conservan sus controles y respetan el movimiento reducido del sistema. La galería de actuaciones permanece quieta; sus vídeos se reproducen automáticamente, silenciados y en bucle.
 - `node --test assets/js/carousel-motion.test.cjs` verifica la inicialización, persistencia y controles.
 - `content/contact-form.json` es la fuente de campos y textos. `python3 scripts/sync_contact_content.py` verifica cada formulario público de contacto y el JavaScript generado en su idioma.
 
@@ -54,7 +54,7 @@
 
 ## Preferencias de analítica
 
-- Las páginas públicas cargan GA4 únicamente tras aceptar la analítica. La preferencia se guarda en el navegador y puede cambiarse desde el pie de página.
-- Rechazar o revocar detiene los eventos propios y elimina la atribución de sesión y las cookies de GA accesibles. El formulario de contacto sigue enviándose a Formspree.
-- `node --test tests/analytics-consent.test.cjs` comprueba la carga y los estados iniciales. `node --test tests/contact-form.e2e.test.cjs` verifica elección, revocación y contacto con red simulada.
+- Las páginas públicas cargan GA4 únicamente tras aceptar la analítica. El aviso inicial ofrece aceptar, rechazar o configurar y guarda la elección en el navegador; no se muestra un control persistente en el pie de página.
+- Si se rechaza la analítica, se detienen los eventos propios y se eliminan la atribución de sesión y las cookies de GA accesibles. El formulario de contacto sigue enviándose a Formspree.
+- `node --test tests/analytics-consent.test.cjs` comprueba la carga y los estados iniciales. `node --test tests/contact-form.e2e.test.cjs` verifica la elección, la sincronización entre pestañas y el contacto con red simulada.
 - La información completa del responsable y la configuración externa siguen pendientes de validación.
