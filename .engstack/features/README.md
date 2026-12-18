@@ -10,9 +10,16 @@
 
 ## Wedding DJ service page
 
-- Public routes: `/es/dj-bodas-costa-brava.html`, `/ca/dj-bodas-costa-brava.html`, `/en/dj-bodas-costa-brava.html`.
+- Public routes: `/es/dj-bodas-costa-brava.html`, `/ca/dj-bodas-costa-brava.html`, `/en/dj-bodas-costa-brava.html`, `/fr/dj-bodas-costa-brava.html`, `/de/dj-bodas-costa-brava.html`.
 - The primary request-proposal CTA targets the matching home contact section and is tagged `wedding-service` for GA4 attribution.
 - The contact-form test checks locale-specific CTA routing and attribution.
+
+## Public website translations
+
+- Homepages, all blog articles and hubs, service pages and local guides are available in Spanish, Catalan, English, French and German. French and German versions were added for the existing Spanish contact and feedback pages. `/presupuestos/` is excluded.
+- Each translated page has a locale-specific canonical URL, reciprocal `hreflang` links, Open Graph locale metadata, a localized language selector and internal links within its locale. New French and German routes use the English page slug.
+- The analytics-consent notice and settings use the current page language, including French and German.
+- `python3 scripts/sync_locale_routes.py` verifies route inventory, metadata, selectors, localized links and sitemap coverage. The quotes tool and feedback survey stay out of the public sitemap.
 
 ## Presupuestos: plegar el panel de presupuestos guardados
 
@@ -32,7 +39,7 @@
 
 - Los controles de carrusel guardan la preferencia del visitante por carrusel y respetan el movimiento reducido del sistema. Los vídeos requieren reproducción manual.
 - `node --test assets/js/carousel-motion.test.cjs` verifica la inicialización, persistencia y controles.
-- `content/contact-form.json` es la fuente de campos y textos. `python3 scripts/sync_contact_content.py` verifica las cuatro copias estáticas y el JavaScript generado.
+- `content/contact-form.json` es la fuente de campos y textos. `python3 scripts/sync_contact_content.py` verifica cada formulario público de contacto y el JavaScript generado en su idioma.
 
 ## URLs canónicas y atribución
 

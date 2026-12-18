@@ -352,8 +352,24 @@
         settings: "Analytics preferences", option: "Allow Google Analytics",
         save: "Save preferences", cancel: "Cancel",
       },
+      fr: {
+        title: "Préférences d’analyse",
+        description: "Si vous y consentez, nous utilisons Google Analytics pour mesurer les visites et les demandes. Vous pouvez modifier votre choix à tout moment. Le formulaire de contact reste disponible.",
+        accept: "Accepter l’analyse", reject: "Refuser l’analyse", configure: "Paramétrer",
+        settings: "Préférences d’analyse", option: "Autoriser Google Analytics",
+        save: "Enregistrer mes préférences", cancel: "Annuler",
+      },
+      de: {
+        title: "Analyse-Einstellungen",
+        description: "Wenn Sie zustimmen, verwenden wir Google Analytics, um Besuche und Anfragen zu messen. Sie können Ihre Auswahl jederzeit ändern. Das Kontaktformular bleibt verfügbar.",
+        accept: "Analyse erlauben", reject: "Analyse ablehnen", configure: "Einstellungen",
+        settings: "Analyse-Einstellungen", option: "Google Analytics zulassen",
+        save: "Einstellungen speichern", cancel: "Abbrechen",
+      },
     };
-    const t = texts[document.documentElement.lang] || texts.es;
+    const routeLocale = (window.location.pathname || "").split("/")[1];
+    const pageLocale = texts[routeLocale] ? routeLocale : document.documentElement.lang;
+    const t = texts[pageLocale] || texts.es;
     const valid = (value) => value === "granted" || value === "denied";
     const read = () => {
       try { return window.localStorage.getItem(preferenceKey); } catch (_error) { return null; }
