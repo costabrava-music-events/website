@@ -367,8 +367,11 @@
         save: "Einstellungen speichern", cancel: "Abbrechen",
       },
     };
-    const routeLocale = (window.location.pathname || "").split("/")[1];
-    const pageLocale = texts[routeLocale] ? routeLocale : document.documentElement.lang;
+    const routeLocale = (window.location.pathname || "")
+      .split("/")
+      .filter((segment) => Object.hasOwn(texts, segment))
+      .pop();
+    const pageLocale = routeLocale || document.documentElement.lang;
     const t = texts[pageLocale] || texts.es;
     const valid = (value) => value === "granted" || value === "denied";
     const read = () => {
