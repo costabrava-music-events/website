@@ -20,6 +20,7 @@ import {
 import { bindSavedQuotesToggle } from "./saved-quotes-toggle.mjs";
 import { bindArtistCatalog } from "./artist-catalog-ui.mjs";
 import { artistId, mergeArtistImport, normalizeArtist } from "./artist-catalog.mjs";
+import { areQuoteLineInputsValid, createQuoteDomain, readQuoteLineInput, resolveQuoteLanguageSelection } from "./quote-domain.mjs";
 
 const firebaseConfig = {
   projectId: "costa-brava-music-events-web",
@@ -38,8 +39,21 @@ const db = getFirestore(app, "cbme-quotes");
   const data = window.CBME_QUOTE_DATA;
   const euro = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
   const $ = (selector) => document.querySelector(selector);
-  const allItems = data.catalog.flatMap((group) => group.items.map((item) => ({ ...item, group: group.group })));
   const defaultLanguage = "ca";
+  const quoteDomain = createQuoteDomain(data);
+  const {
+    allItems,
+    calculateTotals,
+    createInitialState,
+    defaultTerms,
+    hasValidLineItems,
+    isValidDateValue,
+    itemText,
+    localizedItem,
+    normalizeState,
+    templateItems,
+    templateText,
+  } = quoteDomain;
   const previewRenderDelay = 300;
   const legacyDraftKey = "cbme-quote";
   const draftStoragePrefix = "cbme-quote:v2:";
@@ -54,36 +68,6 @@ const db = getFirestore(app, "cbme-quotes");
   let isLoadingQuote = false;
   let isLoadingQuotes = false;
   let isDeleting = false;
-
-  function createInitialState() {
-    const language = defaultLanguage;
-    const template = data.templates[0];
-    return {
-      quoteId: null,
-      language,
-      templateId: template.id,
-      quoteNumber: makeQuoteNumber(),
-      quoteDate: todayISO(),
-      validUntil: "",
-      clientName: "",
-      clientEmail: "",
-      status: "draft",
-      eventName: templateText(template, language).eventType,
-      eventDate: "",
-      eventPlace: "Costa Brava / Girona",
-      guests: 120,
-      intro: templateText(template, language).intro,
-      includeTax: false,
-      hideBranding: false,
-      items: templateItems(template, language),
-      terms: defaultTerms(language),
-    };
-  }
-
-  function makeQuoteNumber() {
-    const date = new Date();
-    return `CBME-${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}`;
-  }
 
   function currentLanguage() {
     return data.copy[state.language] ? state.language : defaultLanguage;
@@ -100,43 +84,6 @@ const db = getFirestore(app, "cbme-quotes");
       en: { quote: "Quote date", event: "Event date" },
     };
     return (labels[currentLanguage()] || labels[defaultLanguage])[kind];
-  }
-
-  function todayISO() {
-    const now = new Date();
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  }
-
-  function isValidDateValue(value) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
-    if (!match) return false;
-    const date = new Date(`${value}T00:00:00`);
-    return !Number.isNaN(date.getTime()) && date.getFullYear() === Number(match[1]) && date.getMonth() + 1 === Number(match[2]) && date.getDate() === Number(match[3]);
-  }
-
-  function defaultTerms(language = currentLanguage()) {
-    return [...(data.localizedTerms[language] || data.localizedTerms[defaultLanguage] || data.defaultTerms)];
-  }
-
-  function templateText(template, language = currentLanguage()) {
-    const copy = data.templateCopy[template.id] && data.templateCopy[template.id][language];
-    return copy ? { name: copy[0], eventType: copy[1], intro: copy[2] } : { name: template.name, eventType: template.eventType, intro: template.intro };
-  }
-
-  function itemText(item, language = currentLanguage()) {
-    const copy = data.itemCopy[item.id] && data.itemCopy[item.id][language];
-    return copy ? { name: copy[0], description: copy[1] } : { name: item.name, description: item.description };
-  }
-
-  function localizedItem(item, language = currentLanguage()) {
-    if (item.custom) return item;
-    const base = allItems.find((entry) => entry.id === item.id) || item;
-    const copy = itemText(base, language);
-    return { ...item, ...(item.nameEdited ? {} : { name: copy.name }), ...(item.descriptionEdited ? {} : { description: copy.description }), group: base.group };
-  }
-
-  function templateItems(template, language = currentLanguage()) {
-    return template.itemIds.map((id) => allItems.find((item) => item.id === id)).filter(Boolean).map((item) => ({ ...item, ...itemText(item, language), qty: 1, custom: false, nameEdited: false, descriptionEdited: false }));
   }
 
   function userDraftKey(userId) {
@@ -238,41 +185,6 @@ const db = getFirestore(app, "cbme-quotes");
     }
   }
 
-  function normalizeState(draft) {
-    const fresh = createInitialState();
-    const language = data.copy[draft.language] ? draft.language : defaultLanguage;
-    return {
-      ...fresh,
-      ...draft,
-      language,
-      quoteDate: isValidDateValue(draft.quoteDate) ? draft.quoteDate : fresh.quoteDate,
-      validUntil: isValidDateValue(draft.validUntil) ? draft.validUntil : "",
-      eventDate: isValidDateValue(draft.eventDate) ? draft.eventDate : "",
-      status: ["draft", "sent", "accepted", "discarded"].includes(draft.status) ? draft.status : "draft",
-      terms: Array.isArray(draft.terms) ? draft.terms : String(draft.terms || "").split("\n"),
-      items: Array.isArray(draft.items) ? draft.items.map((item) => normalizeItem(item, language)) : fresh.items,
-    };
-  }
-
-  function normalizeItem(item, language) {
-    const base = allItems.find((entry) => entry.id === item.id) || item;
-    const copy = itemText(base, language);
-    const name = String(item.name ?? copy.name);
-    const description = String(item.description ?? copy.description ?? "");
-    const nameEdited = item.nameEdited === true || (item.nameEdited !== false && name !== copy.name);
-    const descriptionEdited = item.descriptionEdited === true || (item.descriptionEdited !== false && description !== String(copy.description || ""));
-    return {
-      ...item,
-      ...(!item.custom && !nameEdited ? { name: copy.name } : { name }),
-      ...(!item.custom && !descriptionEdited ? { description: copy.description } : { description }),
-      group: base.group,
-      nameEdited,
-      descriptionEdited,
-      qty: Number(item.qty || 0),
-      price: Number(item.price || 0),
-    };
-  }
-
   function saveState() {
     if (!currentUser) return;
     if (!storeUserDraft(currentUser.uid, state)) {
@@ -306,16 +218,8 @@ const db = getFirestore(app, "cbme-quotes");
     }
   }
 
-  function subtotal() {
-    return state.items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
-  }
-
   function totals() {
-    const base = subtotal();
-    const tax = state.includeTax ? base * data.taxRate : 0;
-    const total = base + tax;
-    const deposit = Math.round(total * data.depositRate);
-    return { base, tax, total, deposit, pending: total - deposit };
+    return calculateTotals(state.items, state.includeTax);
   }
 
   function render() {
@@ -372,7 +276,7 @@ const db = getFirestore(app, "cbme-quotes");
       <tr><td><input data-item="${index}" data-field="name" value="${escapeAttr(item.name)}" /><textarea data-item="${index}" data-field="description" rows="2">${escapeHtml(item.description)}</textarea></td>
       <td><input class="qty" type="number" min="0" step="1" data-item="${index}" data-field="qty" value="${item.qty}" /></td>
       <td><input class="price" type="number" min="0" step="5" data-item="${index}" data-field="price" value="${item.price}" /></td>
-      <td class="line-total">${euro.format(Number(item.qty) * Number(item.price))}</td>
+      <td class="line-total">${Number.isFinite(Number(item.qty) * Number(item.price)) ? euro.format(Number(item.qty) * Number(item.price)) : ""}</td>
       <td><button class="icon-button danger" type="button" data-remove="${index}" aria-label="Eliminar partida">x</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">Afegeix una partida del catàleg.</td></tr>`;
   }
 
@@ -381,6 +285,12 @@ const db = getFirestore(app, "cbme-quotes");
   }
 
   function renderPreview() {
+    if (!quoteLineInputsAreValid() || !hasValidLineItems(state.items, state.includeTax)) {
+      $("#preview").innerHTML = "";
+      setSaveStatus(t("invalidLineItems"));
+      return;
+    }
+    if ($("#saveStatus").textContent === t("invalidLineItems")) setSaveStatus("");
     const total = totals();
     const quoteNumber = state.hideBranding ? unbrandedQuoteNumber(state.quoteNumber) : state.quoteNumber;
     const rows = state.items.map((item) => `<tr><td><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.description || "")}</span></td><td>${Number(item.qty || 0)}</td><td>${euro.format(Number(item.price || 0))}</td><td>${euro.format(Number(item.price || 0) * Number(item.qty || 0))}</td></tr>`).join("");
@@ -484,13 +394,13 @@ const db = getFirestore(app, "cbme-quotes");
 
   async function saveQuote() {
     if (!currentUser || isSaving || isLoadingQuote || isLoadingQuotes || isDeleting) return;
+    if (!syncAndValidateQuote()) return;
     isSaving = true;
     const button = $("#saveQuote");
     button.disabled = true;
     button.classList.add("is-loading");
     button.textContent = "Guardando…";
     setSaveStatus("Guardando…");
-    syncStateFromForm();
     setEditorBusy(true);
     flushPreviewRender(true);
     const quoteRef = state.quoteId ? doc(db, "quotes", state.quoteId) : doc(collection(db, "quotes"));
@@ -608,7 +518,18 @@ const db = getFirestore(app, "cbme-quotes");
   function updateFromTarget(target) {
     const field = target.id;
     if (field === "language") {
-      changeLanguage(target.value);
+      const currentLanguageValue = currentLanguage();
+      const selection = resolveQuoteLanguageSelection(
+        currentLanguageValue,
+        target.value,
+        quoteLineInputsContainBadInput(),
+      );
+      if (!selection.accepted) {
+        target.value = selection.language;
+        setSaveStatus(t("invalidLineItems"));
+        return false;
+      }
+      changeLanguage(selection.language);
       render();
       return true;
     }
@@ -625,7 +546,12 @@ const db = getFirestore(app, "cbme-quotes");
     if (target.dataset.item !== undefined) {
       const item = state.items[Number(target.dataset.item)];
       if (!item) return false;
-      item[target.dataset.field] = target.type === "number" ? Number(target.value) : target.value;
+      const value = target.type === "number" ? readQuoteLineInput(target) : target.value;
+      if (value === null) {
+        setSaveStatus(t("invalidLineItems"));
+        return false;
+      }
+      item[target.dataset.field] = value;
       if (target.dataset.field === "name") item.nameEdited = true;
       if (target.dataset.field === "description") item.descriptionEdited = true;
       updateItemLineTotal(target, item);
@@ -655,6 +581,33 @@ const db = getFirestore(app, "cbme-quotes");
     });
   }
 
+  function quoteLineInputsAreValid() {
+    const inputs = $("#itemsBody").querySelectorAll(
+      'input[type="number"][data-field="qty"], input[type="number"][data-field="price"]',
+    );
+    return areQuoteLineInputsValid(inputs);
+  }
+
+  function quoteLineInputsContainBadInput() {
+    const inputs = $("#itemsBody").querySelectorAll(
+      'input[type="number"][data-field="qty"], input[type="number"][data-field="price"]',
+    );
+    return Array.from(inputs).some((input) => input.validity?.badInput);
+  }
+
+  function syncAndValidateQuote() {
+    if (!quoteLineInputsAreValid()) {
+      setSaveStatus(t("invalidLineItems"));
+      return false;
+    }
+    syncStateFromForm();
+    if (!hasValidLineItems(state.items, state.includeTax)) {
+      setSaveStatus(t("invalidLineItems"));
+      return false;
+    }
+    return true;
+  }
+
   function bindEvents() {
     document.addEventListener("input", (event) => {
       if (event.target.tagName !== "SELECT" && event.target.type !== "checkbox") updateFromTarget(event.target);
@@ -678,18 +631,18 @@ const db = getFirestore(app, "cbme-quotes");
     $("#applyTemplate").addEventListener("click", () => {
       const template = data.templates.find((item) => item.id === $("#templateSelect").value);
       if (!template) return;
-      const copy = templateText(template);
+      const copy = templateText(template, currentLanguage());
       state.templateId = template.id;
       state.eventName = copy.eventType;
       state.intro = copy.intro;
-      state.items = templateItems(template);
-      state.terms = defaultTerms();
+      state.items = templateItems(template, currentLanguage());
+      state.terms = defaultTerms(currentLanguage());
       render();
     });
     $("#addItem").addEventListener("click", () => {
       const item = allItems.find((entry) => entry.id === $("#catalogItem").value);
       if (!item) return;
-      state.items.push({ ...item, ...itemText(item), qty: 1, custom: false, nameEdited: false, descriptionEdited: false });
+      state.items.push({ ...item, ...itemText(item, currentLanguage()), qty: 1, custom: false, nameEdited: false, descriptionEdited: false });
       render();
     });
     $("#addCustom").addEventListener("click", () => {
@@ -716,6 +669,7 @@ const db = getFirestore(app, "cbme-quotes");
     $("#printQuote").addEventListener("click", printQuote);
     window.addEventListener("afterprint", finishPrinting);
     $("#copySummary").addEventListener("click", async () => {
+      if (!syncAndValidateQuote()) return;
       const total = totals();
       const quoteNumber = state.hideBranding ? unbrandedQuoteNumber(state.quoteNumber) : state.quoteNumber;
       await navigator.clipboard.writeText([`${quoteNumber} - ${state.clientName || "Client"}`, `${state.eventName} · ${state.eventPlace}`, `${t("total")}: ${euro.format(total.total)}${state.includeTax ? t("taxIncluded") : t("plusTax")}`, `${t("deposit")}: ${euro.format(total.deposit)}`].join("\n"));
@@ -757,7 +711,7 @@ const db = getFirestore(app, "cbme-quotes");
     });
     $("#swapDraftBackup").addEventListener("click", () => {
       if (!currentUser) return;
-      syncStateFromForm();
+      if (!syncAndValidateQuote()) return;
       flushPreviewRender(true);
       const drafts = readDraftArchive(currentUser.uid);
       const previous = drafts.pop();
@@ -810,7 +764,8 @@ const db = getFirestore(app, "cbme-quotes");
 
   function updateItemLineTotal(target, item) {
     const lineTotal = target.closest("tr")?.querySelector(".line-total");
-    if (lineTotal) lineTotal.textContent = euro.format(Number(item.qty || 0) * Number(item.price || 0));
+    const amount = Number(item.qty || 0) * Number(item.price || 0);
+    if (lineTotal) lineTotal.textContent = Number.isFinite(amount) ? euro.format(amount) : "";
   }
 
   function setSaveStatus(message) {
@@ -825,6 +780,7 @@ const db = getFirestore(app, "cbme-quotes");
 
   function printQuote() {
     if (isPrinting || isSaving || isLoadingQuote || isLoadingQuotes || isDeleting) return;
+    if (!syncAndValidateQuote()) return;
     isPrinting = true;
     const button = $("#printQuote");
     button.disabled = true;
@@ -832,11 +788,13 @@ const db = getFirestore(app, "cbme-quotes");
     button.textContent = "Preparando PDF…";
     button.setAttribute("aria-busy", "true");
     setSaveStatus("Preparando vista para imprimir…");
-    syncStateFromForm();
     flushPreviewRender(true);
 
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      syncStateFromForm();
+      if (!syncAndValidateQuote()) {
+        finishPrinting();
+        return;
+      }
       flushPreviewRender(true);
       const quote = $("#preview .quote-sheet");
       if (!quote) {

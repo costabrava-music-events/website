@@ -28,6 +28,13 @@
 - Reproducible check: `.engstack/project.json` runs `node --test presupuestos/saved-quotes-toggle.test.mjs` and checks `presupuestos/app.js` syntax.
 - The local editor is protected by Google sign-in. The browser check reached that gate; no authenticated interaction was performed. The unit test checks toggle behavior without loading quote data.
 
+## Presupuestos: dominio del presupuesto y cálculos
+
+- `presupuestos/quote-domain.mjs` centraliza creación y normalización del estado, textos localizados de plantillas y partidas, y cálculos monetarios. Recibe el catálogo/configuración como datos y no depende del DOM ni de Firebase.
+- Antes de guardar, imprimir o copiar el resumen, la interfaz exige entradas numéricas completas, cantidades y precios no negativos y resultados finitos. Si un importe no se puede calcular, no muestra la vista previa ni permite emitirla. El aviso se localiza en catalán, castellano e inglés.
+- Reproducible check: `node --test presupuestos/quote-domain.test.mjs`; el contrato también comprueba la sintaxis de `presupuestos/app.js`.
+- Las pruebas cubren fechas y estado inicial, normalización, preservación de texto editado, subtotal, IVA, redondeo de la paga y señal, entradas incompletas y desbordamiento de totales. No simulan Firebase ni una sesión autenticada.
+
 ## Presupuestos: catálogo privado de artistas
 
 - El editor abre el historial plegado y permite consultarlo sin alterar el presupuesto en curso.
