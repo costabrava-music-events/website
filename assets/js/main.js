@@ -62,20 +62,44 @@
     if (!el) return;
 
     const autoplayOptions = options.autoplay;
+    const controls = el.parentElement?.querySelector(".cbme-carousel-controls");
+    const previousButton = controls?.querySelector("[data-carousel-prev]");
+    const nextButton = controls?.querySelector("[data-carousel-next]");
+    const previousLabel = previousButton?.getAttribute("aria-label");
+    const nextLabel = nextButton?.getAttribute("aria-label");
+    let manuallyNavigated = false;
     const enabled = Boolean(autoplayOptions) && shouldAutoplay && !Boolean(reducedMotion?.matches);
     const swiper = new Swiper(el, {
       ...options,
       keyboard: { enabled: true, onlyInViewport: true, pageUpDown: false },
+      navigation: {
+        ...(options.navigation || {}),
+        prevEl: previousButton,
+        nextEl: nextButton,
+      },
+      a11y: {
+        ...(options.a11y || {}),
+        ...(previousLabel ? { prevSlideMessage: previousLabel } : {}),
+        ...(nextLabel ? { nextSlideMessage: nextLabel } : {}),
+      },
       autoplay: {
         ...autoplayOptions,
         enabled,
       },
     });
     if (autoplayOptions && shouldAutoplay) {
+      const stopAfterManualNavigation = () => {
+        manuallyNavigated = true;
+        swiper.params.autoplay.enabled = false;
+        swiper.autoplay.stop();
+      };
+      previousButton?.addEventListener("click", stopAfterManualNavigation);
+      nextButton?.addEventListener("click", stopAfterManualNavigation);
       reducedMotion?.addEventListener?.("change", (event) => {
-        swiper.params.autoplay.enabled = !event.matches;
-        if (event.matches) swiper.autoplay.stop();
-        else swiper.autoplay.start();
+        const autoplayEnabled = !event.matches && !manuallyNavigated;
+        swiper.params.autoplay.enabled = autoplayEnabled;
+        if (autoplayEnabled) swiper.autoplay.start();
+        else swiper.autoplay.stop();
       });
     }
   };
@@ -159,9 +183,9 @@ window.cbmeApp = function cbmeApp() {
  * Basic i18n for static home-page controls and contact form copy.
  */
 (() => {
-  const selector = document.querySelector("#language-selector");
-  const langButtons = Array.from(document.querySelectorAll("[data-lang]"));
-  if (!selector || langButtons.length === 0) return;
+  const selector = document.querySelector("#language-selector select[data-language-select]");
+  const languageOptions = Array.from(selector?.querySelectorAll("option[data-lang]") || []);
+  if (!selector || languageOptions.length === 0) return;
   const canUseCanonicalUrls = () =>
     window.location.protocol === "http:" || window.location.protocol === "https:";
   const isStaticLocalePath = (path) =>
@@ -473,12 +497,8 @@ window.cbmeApp = function cbmeApp() {
     const dict = translations[locale];
 
     document.documentElement.lang = locale;
-    langButtons.forEach((button) => {
-      const isActive = button.getAttribute("data-lang") === locale;
-      button.classList.toggle("is-active", isActive);
-      if (isActive) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    });
+    const activeOption = languageOptions.find((option) => option.getAttribute("data-lang") === locale);
+    if (activeOption) selector.value = activeOption.value;
 
     if (dict.page_title) document.title = dict.page_title;
     const titleNode = document.querySelector("#page-title");
@@ -549,14 +569,6 @@ window.cbmeApp = function cbmeApp() {
     }
     return "es";
   };
-
-  langButtons.forEach((link) => {
-    link.addEventListener("click", (event) => {
-      if (!window.location.search && !window.location.hash) return;
-      const locale = link.getAttribute("data-lang");
-      if (goToCanonicalLocale(translations[locale] ? locale : "es")) event.preventDefault();
-    });
-  });
 
   applyLanguage(getInitialLanguage());
 })();

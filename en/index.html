@@ -176,11 +176,11 @@
           class="cbme-lang-switch inline-flex items-center gap-1 rounded-xl border border-white/35 bg-black/40 p-1 text-white shadow-lg backdrop-blur-md"
           role="group"
           aria-label="Change language"
-        ><a href="/" hreflang="es" lang="es" aria-label="Español" class="cbme-lang-btn" data-lang="es"><span class="cbme-flag cbme-flag-es" aria-hidden="true"></span><span>Español</span></a>
-          <a href="/ca/" hreflang="ca" lang="ca" aria-label="Català" class="cbme-lang-btn" data-lang="ca"><span class="cbme-flag cbme-flag-ca" aria-hidden="true"></span><span>Català</span></a>
-          <a href="/en/" hreflang="en" lang="en" aria-label="English" class="cbme-lang-btn is-active" aria-current="page" data-lang="en"><span class="cbme-flag cbme-flag-gb" aria-hidden="true"></span><span>English</span></a>
-          <a href="/fr/" hreflang="fr" lang="fr" aria-label="Français" class="cbme-lang-btn" data-lang="fr"><span aria-hidden="true">🇫🇷</span><span>Français</span></a>
-          <a href="/de/" hreflang="de" lang="de" aria-label="Deutsch" class="cbme-lang-btn" data-lang="de"><span aria-hidden="true">🇩🇪</span><span>Deutsch</span></a></div>
+        ><select class="cbme-lang-select" data-language-select aria-label="Change language"><option value="/" lang="es" data-lang="es">Español</option>
+          <option value="/ca/" lang="ca" data-lang="ca">Català</option>
+          <option value="/en/" lang="en" data-lang="en" selected>English</option>
+          <option value="/fr/" lang="fr" data-lang="fr">Français</option>
+          <option value="/de/" lang="de" data-lang="de">Deutsch</option></select></div>
       </div>
     </div>
 
@@ -343,6 +343,10 @@
           </div>
 
           <div class="mt-10" data-aos="fade-up">
+            <div class="cbme-carousel-controls mb-3 flex justify-end gap-2" role="group" aria-label="Artist carousel">
+              <button type="button" class="cbme-carousel-arrow" data-carousel-prev aria-controls="artists-carousel" aria-label="Previous artists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg></button>
+              <button type="button" class="cbme-carousel-arrow" data-carousel-next aria-controls="artists-carousel" aria-label="Next artists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg></button>
+            </div>
             <div id="artists-carousel" class="swiper js-partners-swiper">
               <div class="swiper-wrapper"><div class="swiper-slide">
                   <div class="flex h-[400px] flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700/50 dark:bg-slate-950/20">
@@ -611,6 +615,10 @@
           </div>
 
           <div class="mt-8" data-aos="fade-up">
+            <div class="cbme-carousel-controls mb-3 flex justify-end gap-2" role="group" aria-label="Partner carousel">
+              <button type="button" class="cbme-carousel-arrow" data-carousel-prev aria-controls="event-partners-carousel" aria-label="Previous partners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg></button>
+              <button type="button" class="cbme-carousel-arrow" data-carousel-next aria-controls="event-partners-carousel" aria-label="Next partners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg></button>
+            </div>
             <div id="event-partners-carousel" class="swiper js-event-partners-swiper">
               <div class="swiper-wrapper">
             <a
@@ -753,6 +761,10 @@
           </div>
 
           <div class="mt-10" data-aos="fade-up">
+            <div class="cbme-carousel-controls mb-3 flex justify-end gap-2" role="group" aria-label="Performance gallery">
+              <button type="button" class="cbme-carousel-arrow" data-carousel-prev aria-controls="moments-carousel" aria-label="Previous performances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg></button>
+              <button type="button" class="cbme-carousel-arrow" data-carousel-next aria-controls="moments-carousel" aria-label="Next performances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path></svg></button>
+            </div>
             <div id="moments-carousel" class="swiper js-gallery-swiper">
               <div class="swiper-wrapper">
                 <!-- Slide 1 -->
@@ -766,7 +778,6 @@
                       muted
                       loop
                       playsinline
-                      controls
                       preload="auto"
                       poster="../assets/img/hero-beach-900.jpg"
                     >
@@ -792,7 +803,6 @@
                       muted
                       loop
                       playsinline
-                      controls
                       preload="auto"
                       poster="../assets/img/hero-beach-900.jpg"
                     >
@@ -818,7 +828,6 @@
                       muted
                       loop
                       playsinline
-                      controls
                       preload="auto"
                       poster="../assets/img/hero-beach-900.jpg"
                     >
@@ -843,7 +852,6 @@
                       muted
                       loop
                       playsinline
-                      controls
                       preload="auto"
                       poster="../assets/img/hero-beach-900.jpg"
                     >
@@ -1186,5 +1194,6 @@
     <script src="../assets/js/main.js"></script>
     <script src="../assets/js/forms.js"></script>
     <script src="../assets/js/analytics.js"></script>
+    <script src="/assets/js/language-selector.js" defer></script>
 </body>
 </html>

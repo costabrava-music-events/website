@@ -37,8 +37,9 @@
 
 ## Carruseles y contenido de contacto
 
-- Los carruseles de artistas y espacios avanzan automáticamente y respetan el movimiento reducido del sistema. La galería de actuaciones permanece quieta; sus vídeos se reproducen automáticamente, silenciados y en bucle con los controles nativos visibles.
-- No se muestran controles de movimiento automático. `node --test assets/js/carousel-motion.test.cjs` verifica los carruseles, la preferencia de movimiento reducido y los controles nativos de vídeo.
+- Los carruseles de artistas, partners y actuaciones tienen flechas accesibles para avanzar manualmente. Pulsar una flecha detiene el autoplay de ese carrusel; la galería de vídeos no avanza sola y permite cambiar de vídeo con las flechas.
+- Los vídeos se reproducen automáticamente, silenciados y en bucle sin mostrar controles nativos. Los desplegables de idioma muestran nombres sin banderas y mantienen la ruta equivalente; `python3 scripts/sync_locale_routes.py` comprueba su mapa en todas las páginas localizadas.
+- `node --test assets/js/carousel-motion.test.cjs assets/js/language-selector.test.cjs` verifica flechas, autoplay, movimiento reducido, reproducción de vídeo y navegación del selector.
 - `content/contact-form.json` es la fuente de campos y textos. `python3 scripts/sync_contact_content.py` verifica cada formulario público de contacto y el JavaScript generado en su idioma.
 
 ## URLs canónicas y atribución
