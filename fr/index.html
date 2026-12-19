@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#061428" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
-    <title id="page-title">DJ, musique et sonorisation pour vos événements sur la Costa Brava | CBME</title>
+    <title id="page-title">DJ, musique et sonorisation | Costa Brava Music Events</title>
     <meta
       id="meta-description"
       name="description"
@@ -25,7 +25,7 @@
     <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" sizes="180x180" />
 
     <!-- Open Graph -->
-    <meta id="meta-og-title" property="og:title" content="DJ, musique et sonorisation pour vos événements sur la Costa Brava | CBME" />
+    <meta id="meta-og-title" property="og:title" content="DJ, musique et sonorisation | Costa Brava Music Events" />
     <meta
       id="meta-og-description"
       property="og:description"
@@ -48,7 +48,7 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta id="meta-twitter-title" name="twitter:title" content="DJ, musique et sonorisation pour vos événements sur la Costa Brava | CBME" />
+    <meta id="meta-twitter-title" name="twitter:title" content="DJ, musique et sonorisation | Costa Brava Music Events" />
     <meta
       id="meta-twitter-description"
       name="twitter:description"
@@ -99,19 +99,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" /></noscript>
 
     <link rel="stylesheet" href="../assets/css/tailwind.css" />
 
     <!-- Swiper (gallery) -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
-    />
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+      onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" /></noscript>
 
     <!-- AOS (scroll animations) -->
-    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+    <link rel="preload" as="style" href="https://unpkg.com/aos@2.3.4/dist/aos.css"
+      onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" /></noscript>
 
     <!-- Local CSS -->
     <link rel="stylesheet" href="../assets/css/styles.css" />
@@ -218,7 +222,6 @@
                 alt=""
                 class="h-full w-full object-cover"
                 loading="eager"
-                fetchpriority="high"
                 decoding="async"
               />
             </picture>
@@ -233,15 +236,19 @@
             <div class="flex justify-center">
               <div class="mx-auto max-w-4xl text-left">
                 <div class="-mb-24 -mt-8 flex justify-center sm:-mt-12">
-                  <img
+                  <picture class="block">
+                    <source type="image/webp" srcset="../assets/img/logo-hero-white-text-400.webp 400w, ../assets/img/logo-hero-white-text-512.webp 512w" sizes="(min-width: 640px) 608px, 400px" />
+                    <img
                     src="../assets/img/logo-hero-white-text-512.png"
                     width="512"
                     height="512"
                     alt="Costa Brava Music Events"
                     class="h-[25rem] w-auto object-contain opacity-80 drop-shadow-[0_12px_40px_rgba(0,0,0,0.45)] sm:h-[38rem]"
                     loading="eager"
+                    fetchpriority="high"
                     decoding="async"
-                  />
+                    />
+                  </picture>
                 </div>
                 <h1
                   class="cbme-hero-title -mt-2 text-center text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"

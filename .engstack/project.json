@@ -74,6 +74,14 @@
       "cwd": "."
     },
     {
+      "name": "Mobile homepage measurement harness syntax",
+      "argv": ["node", "--check", "scripts/measure-mobile-media.cjs"],
+      "kind": "static",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
       "name": "Localized public routes and SEO metadata",
       "argv": ["python3", "scripts/sync_locale_routes.py"],
       "kind": "test",

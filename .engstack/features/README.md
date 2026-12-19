@@ -21,6 +21,14 @@
 - The analytics-consent notice and settings use the current page language, including French and German.
 - `python3 scripts/sync_locale_routes.py` verifies route inventory, metadata, selectors, localized links and sitemap coverage. The quotes tool and feedback survey stay out of the public sitemap.
 
+## Portadas públicas: carga móvil
+
+- Portadas públicas: `/`, `/ca/`, `/en/`, `/fr/` y `/de/`. Los títulos incluyen `Costa Brava Music Events`; ES/CA/EN conservan ese texto cuando `main.js` aplica las traducciones.
+- Las hojas externas de Google Fonts, Swiper y AOS se precargan sin bloquear el primer render y se activan al terminar la descarga; `<noscript>` conserva el enlace de estilos cuando JavaScript está desactivado.
+- El logo de portada se sirve como WebP responsive de 400 px calidad 98 y 512 px lossless cuando el navegador lo admite, con el PNG original como alternativa. La imagen LCP mantiene dimensiones declaradas, carga eager y prioridad alta.
+- Comprobación estática: `.engstack/project.json` valida la sintaxis de `scripts/measure-mobile-media.cjs`; la medición comparativa de cinco ejecuciones se documenta en `docs/seo/mobile-pagespeed-issue-142-2026-12-19.md`.
+- Medición de laboratorio reproducible: `CBME_PERF_RUNS=5 CBME_GZIP_STATIC=1 CBME_ALLOW_EXTERNAL_STYLES=1 CBME_CHROME_EXECUTABLE=RUTA_CHROME node scripts/measure-mobile-media.cjs BASELINE_ROOT CANDIDATE_ROOT`. Usa viewport móvil 390×844, caché fría, latencia 150 ms y 200 KB/s; comprime recursos estáticos de texto como GitHub Pages, permite CSS y fuentes de los CDN y bloquea otros recursos externos.
+
 ## Presupuestos: plegar el panel de presupuestos guardados
 
 - Internal route: `/presupuestos/`; the panel heading stays visible while its summary, search field and saved-quote list are folded.

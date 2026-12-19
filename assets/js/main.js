@@ -237,9 +237,9 @@ window.cbmeApp = function cbmeApp() {
   const translations = {
     es: {
       ...(window.CBME_CONTACT_COPY?.es || {}),
-      page_title: "DJ, música y sonido para eventos en Costa Brava | CBME",
+      page_title: "DJ, música y sonido | Costa Brava Music Events",
       meta_description: "DJ, música en vivo, sonido e iluminación para bodas y eventos privados en Costa Brava y Girona. Producción técnica y musical a medida.",
-      meta_og_title: "DJ, música y sonido para eventos en Costa Brava | CBME",
+      meta_og_title: "DJ, música y sonido | Costa Brava Music Events",
       meta_og_description: "DJ, música en vivo, sonido e iluminación para bodas y eventos privados en Costa Brava y Girona. Producción técnica y musical a medida.",
       skip_to_content: "Saltar al contenido",
       hero_title: "Tu boda o evento, recordado por su música.",
@@ -325,9 +325,9 @@ window.cbmeApp = function cbmeApp() {
     },
     ca: {
       ...(window.CBME_CONTACT_COPY?.ca || {}),
-      page_title: "DJ, música i so per a esdeveniments a Costa Brava | CBME",
+      page_title: "DJ, música i so | Costa Brava Music Events",
       meta_description: "DJ, música en directe, so i il·luminació per a casaments i esdeveniments privats a Costa Brava i Girona.",
-      meta_og_title: "DJ, música i so per a esdeveniments a Costa Brava | CBME",
+      meta_og_title: "DJ, música i so | Costa Brava Music Events",
       meta_og_description: "DJ, música en directe, so i il·luminació per a casaments i esdeveniments privats a Costa Brava i Girona.",
       skip_to_content: "Vés al contingut",
       hero_title: "El teu casament o esdeveniment, recordat per la música.",
@@ -406,9 +406,9 @@ window.cbmeApp = function cbmeApp() {
     },
     en: {
       ...(window.CBME_CONTACT_COPY?.en || {}),
-      page_title: "DJ, live music and sound for Costa Brava events | CBME",
+      page_title: "DJ, live music and sound | Costa Brava Music Events",
       meta_description: "DJ, live music, sound and lighting for weddings and private events in Costa Brava and Girona. Tailored technical production.",
-      meta_og_title: "DJ, live music and sound for Costa Brava events | CBME",
+      meta_og_title: "DJ, live music and sound | Costa Brava Music Events",
       meta_og_description: "DJ, live music, sound and lighting for weddings and private events in Costa Brava and Girona. Tailored technical production.",
       skip_to_content: "Skip to content",
       hero_title: "Your destination wedding, remembered for the music.",
