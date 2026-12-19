@@ -10,10 +10,32 @@ const carouselSection = () => {
 };
 
 function initializeCarousels(reducedMotion = false) {
+  const createButton = (label) => {
+    const listeners = new Map();
+    return {
+      getAttribute: (name) => name === "aria-label" ? label : null,
+      addEventListener: (name, listener) => listeners.set(name, listener),
+      click: () => listeners.get("click")?.(),
+    };
+  };
+  const createElement = (id) => {
+    const previousButton = createButton(`Previous ${id}`);
+    const nextButton = createButton(`Next ${id}`);
+    const controls = {
+      querySelector: (selector) => selector === "[data-carousel-prev]" ? previousButton
+        : selector === "[data-carousel-next]" ? nextButton : null,
+    };
+    return {
+      id,
+      previousButton,
+      nextButton,
+      parentElement: { querySelector: (selector) => selector === ".cbme-carousel-controls" ? controls : null },
+    };
+  };
   const elements = new Map([
-    [".js-gallery-swiper", { id: "moments" }],
-    [".js-partners-swiper", { id: "artists" }],
-    [".js-event-partners-swiper", { id: "event-partners" }],
+    [".js-gallery-swiper", createElement("moments")],
+    [".js-partners-swiper", createElement("artists")],
+    [".js-event-partners-swiper", createElement("event-partners")],
   ]);
   const listeners = [];
   const media = {
@@ -41,20 +63,23 @@ function initializeCarousels(reducedMotion = false) {
   return { elements, listeners };
 }
 
-test("all homepage locales remove motion buttons and keep autoplay video controls", () => {
+test("all homepage locales hide native video controls and add accessible carousel arrows", () => {
   const motionButtonCopy = /data-swiper-toggle|cbme-swiper-toggle|Movimiento automático|Moviment automàtic|Automatic movement|Défilement automatique|Automatische Bewegung/;
 
   for (const path of homepages) {
     const html = readFileSync(path, "utf8");
     assert.doesNotMatch(html, motionButtonCopy, `${path} has no automatic-motion button`);
     assert.doesNotMatch(html, /carousel-motion\.js/);
+    assert.equal((html.match(/data-carousel-prev/g) || []).length, 3);
+    assert.equal((html.match(/data-carousel-next/g) || []).length, 3);
 
     const videos = [...html.matchAll(/<video\b([^>]*)>/g)];
     assert.equal(videos.length, 4, `${path} keeps all four performance videos`);
     for (const [, attributes] of videos) {
-      for (const attribute of ["autoplay", "muted", "loop", "playsinline", "controls"]) {
+      for (const attribute of ["autoplay", "muted", "loop", "playsinline"]) {
         assert.match(attributes, new RegExp(`\\b${attribute}\\b`), `${path} video keeps ${attribute}`);
       }
+      assert.doesNotMatch(attributes, /\bcontrols\b/);
       assert.match(attributes, /preload="auto"/);
     }
   }
@@ -69,6 +94,15 @@ test("artist and partner carousels autoplay while the performance gallery stays 
   assert.equal(elements.get(".js-partners-swiper").configuration.autoplay.enabled, true);
   assert.equal(elements.get(".js-event-partners-swiper").configuration.autoplay.enabled, true);
   assert.equal(listeners.length, 2);
+
+  const artists = elements.get(".js-partners-swiper");
+  assert.equal(artists.configuration.navigation.prevEl, artists.previousButton);
+  assert.equal(artists.configuration.navigation.nextEl, artists.nextButton);
+  assert.equal(artists.configuration.a11y.prevSlideMessage, "Previous artists");
+  assert.equal(artists.configuration.a11y.nextSlideMessage, "Next artists");
+  artists.previousButton.click();
+  assert.equal(artists.configuration.autoplay.enabled, false);
+  assert.equal(artists.stopCount, 1);
 });
 
 test("carousel autoplay follows changes to the system reduced-motion preference", () => {
@@ -84,9 +118,17 @@ test("carousel autoplay follows changes to the system reduced-motion preference"
   assert.equal(artists.startCount, 1);
   assert.equal(partners.startCount, 1);
 
+  artists.nextButton.click();
+  assert.equal(artists.configuration.autoplay.enabled, false);
+  assert.equal(artists.stopCount, 1);
+
   for (const listener of listeners) listener({ matches: true });
   assert.equal(artists.configuration.autoplay.enabled, false);
   assert.equal(partners.configuration.autoplay.enabled, false);
-  assert.equal(artists.stopCount, 1);
+  assert.equal(artists.stopCount, 2);
   assert.equal(partners.stopCount, 1);
+
+  for (const listener of listeners) listener({ matches: false });
+  assert.equal(artists.configuration.autoplay.enabled, false);
+  assert.equal(partners.configuration.autoplay.enabled, true);
 });

@@ -10,8 +10,16 @@
       "cwd": "."
     },
     {
-      "name": "Carousel autoplay and native video controls",
+      "name": "Carousel arrows and hidden video player controls",
       "argv": ["node", "--test", "assets/js/carousel-motion.test.cjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Language dropdown navigation",
+      "argv": ["node", "--test", "assets/js/language-selector.test.cjs"],
       "kind": "test",
       "required": true,
       "timeout": 30,
@@ -111,14 +119,6 @@
       "kind": "test",
       "required": true,
       "timeout": 60,
-      "cwd": "."
-    },
-    {
-      "name": "Persistent carousel motion preferences",
-      "argv": ["node", "--test", "assets/js/carousel-motion.test.cjs"],
-      "kind": "test",
-      "required": true,
-      "timeout": 30,
       "cwd": "."
     },
     {

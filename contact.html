@@ -125,9 +125,9 @@
       </div>
     </header>
 
-    <div class="mx-auto max-w-7xl px-4 pt-24 sm:px-6 lg:px-8"><nav class="cbme-lang-switch mb-6 inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/60 p-1 text-white" aria-label="Seleccionar idioma"><a href="/contact.html" hreflang="es" lang="es" aria-label="Español" class="cbme-lang-btn is-active" aria-current="page"><span class="cbme-flag cbme-flag-es" aria-hidden="true"></span><span>Español</span></a>
-          <a href="/fr/contact.html" hreflang="fr" lang="fr" aria-label="Français" class="cbme-lang-btn"><span aria-hidden="true">🇫🇷</span><span>Français</span></a>
-          <a href="/de/contact.html" hreflang="de" lang="de" aria-label="Deutsch" class="cbme-lang-btn"><span aria-hidden="true">🇩🇪</span><span>Deutsch</span></a></nav></div>
+    <div class="mx-auto max-w-7xl px-4 pt-24 sm:px-6 lg:px-8"><nav class="cbme-lang-switch mb-6 inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/60 p-1 text-white" aria-label="Seleccionar idioma"><select class="cbme-lang-select" data-language-select aria-label="Seleccionar idioma"><option value="/contact.html" lang="es" data-lang="es" selected>Español</option>
+          <option value="/fr/contact.html" lang="fr" data-lang="fr">Français</option>
+          <option value="/de/contact.html" lang="de" data-lang="de">Deutsch</option></select></nav></div>
 <main id="contenido" class="pt-24">
       <section class="relative overflow-hidden">
         <div class="absolute inset-0">
@@ -346,5 +346,6 @@
     <script src="./assets/js/main.js"></script>
     <script src="./assets/js/forms.js"></script>
     <script src="./assets/js/analytics.js"></script>
+    <script src="/assets/js/language-selector.js" defer></script>
 </body>
 </html>

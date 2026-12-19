@@ -38,13 +38,6 @@ TARGET_STOPWORDS = {
     "fr": {"le", "la", "les", "de", "des", "du", "et", "pour", "avec", "dans", "une", "un", "qui", "est", "sont", "nous", "vous", "votre", "vos", "au", "aux", "sur", "par", "tout", "tous", "cette", "ce", "ces", "plus", "comme", "mais", "en", "il", "elle", "ils", "elles", "leur", "leurs", "sans", "chez", "entre", "aussi", "être", "fait", "peut", "doit", "comment", "chaque", "lorsque", "afin", "ainsi", "bien", "même", "se", "sa", "son", "ses", "à", "où", "quoi", "quand", "car", "donc"},
     "de": {"der", "die", "das", "den", "dem", "des", "ein", "eine", "einer", "einem", "einen", "und", "für", "mit", "in", "ist", "sind", "nicht", "wir", "sie", "ihr", "ihre", "unser", "unsere", "bei", "wie", "was", "wird", "werden", "kann", "können", "um", "ohne", "nach", "auch", "als", "zu", "von", "im", "an", "auf", "sich", "eine", "eines", "einem", "einen", "wenn", "dass", "weil", "aber", "oder", "mehr", "alle", "jeder", "jedem", "dieser", "diese", "dieses", "diesen", "damit", "so", "doch", "sollte", "sollten", "könnte", "würde", "vor", "über", "unter", "zwischen", "durch", "bis", "nachdem", "bevor", "dann", "dort", "hier", "sehr", "man", "haben", "hat", "hatte", "sind", "war", "waren", "denn", "deshalb", "dabei", "dazu", "dafür", "darauf", "diese", "dieses", "diesem", "deren", "dessen", "welche", "welcher", "welches", "welchen", "was", "wie", "wann", "wo", "warum", "wer", "wen", "wem", "wessen", "keine", "keinen", "keinem", "kein", "nur", "noch", "bereits", "immer", "wieder", "sowie", "beim", "zum", "zur", "vom", "ins", "ans", "aufs", "statt", "genau", "gut", "besser", "am", "aus", "über"},
 }
-LANG_FLAGS = {
-    "es": '<span class="cbme-flag cbme-flag-es" aria-hidden="true"></span>',
-    "ca": '<span class="cbme-flag cbme-flag-ca" aria-hidden="true"></span>',
-    "en": '<span class="cbme-flag cbme-flag-gb" aria-hidden="true"></span>',
-    "fr": '<span aria-hidden="true">🇫🇷</span>',
-    "de": '<span aria-hidden="true">🇩🇪</span>',
-}
 ENGLISH_DATE_PATTERN = re.compile(
     r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b",
     re.I,
@@ -142,20 +135,19 @@ def collect_groups() -> list[dict]:
     return groups
 
 
-def selector_links(group: dict, language: str, home: bool = False) -> str:
-    links = []
+def selector_links(group: dict, language: str) -> str:
+    options = []
     for target_language, route in group["routes"].items():
         name = LANG_NAMES[target_language]
-        current = target_language == language
-        classes = "cbme-lang-btn is-active" if current else "cbme-lang-btn"
-        current_attr = ' aria-current="page"' if current else ""
-        data_lang = f' data-lang="{target_language}"' if home else ""
-        links.append(
-            f'<a href="{route}" hreflang="{target_language}" lang="{target_language}" '
-            f'aria-label="{name}" class="{classes}"{current_attr}{data_lang}>'
-            f'{LANG_FLAGS[target_language]}<span>{name}</span></a>'
+        selected = " selected" if target_language == language else ""
+        options.append(
+            f'<option value="{route}" lang="{target_language}" data-lang="{target_language}"{selected}>{name}</option>'
         )
-    return "\n          ".join(links)
+    return (
+        f'<select class="cbme-lang-select" data-language-select aria-label="{SELECTOR_LABELS[language]}">'
+        + "\n          ".join(options)
+        + "</select>"
+    )
 
 
 def update_selector(source: str, group: dict, language: str) -> str:
@@ -174,7 +166,7 @@ def update_selector(source: str, group: dict, language: str) -> str:
         )
         if opening == home_match.group(1) and not re.search(r"\baria-label=", opening, re.I):
             opening = opening[:-1] + f' aria-label="{SELECTOR_LABELS[language]}">'
-        return source[:home_match.start()] + opening + selector_links(group, language, home=True) + home_match.group(3) + source[home_match.end():]
+        return source[:home_match.start()] + opening + selector_links(group, language) + home_match.group(3) + source[home_match.end():]
 
     nav_match = re.search(
         r'(<nav\b(?=[^>]*\bcbme-lang-switch\b)[^>]*>)([\s\S]*?)(</nav>)',
@@ -210,6 +202,16 @@ def update_selector(source: str, group: dict, language: str) -> str:
             raise ValueError(f"Cannot place language selector on {language} feedback page")
         return source[:marker.end()] + selector + source[marker.end():]
     raise ValueError(f"Missing language selector: {language} {group['name']}")
+
+
+def ensure_language_selector_script(source: str) -> str:
+    script = '<script src="/assets/js/language-selector.js" defer></script>'
+    if script in source:
+        return source
+    body = re.search(r"</body>", source, re.I)
+    if not body:
+        raise ValueError("Cannot install language selector behavior: missing </body>")
+    return source[:body.start()] + f"    {script}\n" + source[body.start():]
 
 
 def update_canonical_and_alternates(source: str, group: dict, language: str) -> str:
@@ -486,6 +488,7 @@ def sync_page(source: str, group: dict, language: str, english_source: str | Non
         source = localized_seo_copy(source, english_source)
     source = localized_internal_links(source, language) if language in ("fr", "de") else source
     source = update_selector(source, group, language)
+    source = ensure_language_selector_script(source)
     return normalize_localized_markup(source) if language in ("fr", "de") else source
 
 
@@ -688,17 +691,26 @@ def validate_page(source: str, group: dict, language: str, english_source: str |
     else:
         selector_routes = {}
         selector_active = []
-        for tag in re.findall(r"<a\b[^>]*>", selector.group(0), re.I | re.S):
-            hreflang = attribute(tag, "hreflang")
-            href = attribute(tag, "href")
-            if hreflang and href:
-                selector_routes[hreflang] = href
-                if "is-active" in (attribute(tag, "class") or "") and attribute(tag, "aria-current") == "page":
-                    selector_active.append(hreflang)
+        if not re.search(r'<select\b(?=[^>]*\bdata-language-select\b)[^>]*>', selector.group(0), re.I | re.S):
+            errors.append("language dropdown")
+        if re.search(r"cbme-flag|🇪🇸|🇨🇦|🇬🇧|🇫🇷|🇩🇪", selector.group(0)):
+            errors.append("language selector flags")
+        for tag in re.findall(r"<option\b[^>]*>", selector.group(0), re.I | re.S):
+            language_option = attribute(tag, "data-lang")
+            route = attribute(tag, "value")
+            if language_option and route:
+                selector_routes[language_option] = route
+                if re.search(r"\bselected(?:\s|=|>)", tag, re.I):
+                    selector_active.append(language_option)
         if selector_routes != group["routes"]:
             errors.append("selector route map")
         if selector_active != [language]:
             errors.append("active selector language")
+    if not any(
+        attribute(tag, "src") == "/assets/js/language-selector.js"
+        for tag in re.findall(r"<script\b[^>]*>", source, re.I | re.S)
+    ):
+        errors.append("language selector behavior")
 
     if language in ("fr", "de"):
         link_source = source

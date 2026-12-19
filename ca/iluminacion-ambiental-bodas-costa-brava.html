@@ -88,11 +88,11 @@
   <body class="min-h-full bg-slate-950 text-slate-100 antialiased">
     <main class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <div class="cbme-page-bar">
-        <nav class="cbme-lang-switch mb-6 inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/60 p-1 text-white" aria-label="Selecciona la llengua"><a href="/es/iluminacion-ambiental-bodas-costa-brava.html" hreflang="es" lang="es" aria-label="Español" class="cbme-lang-btn"><span class="cbme-flag cbme-flag-es" aria-hidden="true"></span><span>Español</span></a>
-          <a href="/ca/iluminacion-ambiental-bodas-costa-brava.html" hreflang="ca" lang="ca" aria-label="Català" class="cbme-lang-btn is-active" aria-current="page"><span class="cbme-flag cbme-flag-ca" aria-hidden="true"></span><span>Català</span></a>
-          <a href="/en/iluminacion-ambiental-bodas-costa-brava.html" hreflang="en" lang="en" aria-label="English" class="cbme-lang-btn"><span class="cbme-flag cbme-flag-gb" aria-hidden="true"></span><span>English</span></a>
-          <a href="/fr/iluminacion-ambiental-bodas-costa-brava.html" hreflang="fr" lang="fr" aria-label="Français" class="cbme-lang-btn"><span aria-hidden="true">🇫🇷</span><span>Français</span></a>
-          <a href="/de/iluminacion-ambiental-bodas-costa-brava.html" hreflang="de" lang="de" aria-label="Deutsch" class="cbme-lang-btn"><span aria-hidden="true">🇩🇪</span><span>Deutsch</span></a></nav>
+        <nav class="cbme-lang-switch mb-6 inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/60 p-1 text-white" aria-label="Selecciona la llengua"><select class="cbme-lang-select" data-language-select aria-label="Selecciona la llengua"><option value="/es/iluminacion-ambiental-bodas-costa-brava.html" lang="es" data-lang="es">Español</option>
+          <option value="/ca/iluminacion-ambiental-bodas-costa-brava.html" lang="ca" data-lang="ca" selected>Català</option>
+          <option value="/en/iluminacion-ambiental-bodas-costa-brava.html" lang="en" data-lang="en">English</option>
+          <option value="/fr/iluminacion-ambiental-bodas-costa-brava.html" lang="fr" data-lang="fr">Français</option>
+          <option value="/de/iluminacion-ambiental-bodas-costa-brava.html" lang="de" data-lang="de">Deutsch</option></select></nav>
         <a class="cbme-page-logo" href="./" aria-label="Costa Brava Music Events, inici"><img src="../assets/img/cbme-header-logo.webp" width="192" height="130" alt="" decoding="async" /></a>
       </div>
       <div class="flex flex-wrap items-center gap-3">
@@ -165,5 +165,6 @@
       </section>
     </main>
     <script src="../assets/js/analytics.js"></script>
+    <script src="/assets/js/language-selector.js" defer></script>
 </body>
 </html>
