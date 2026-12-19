@@ -109,6 +109,21 @@ test("all carousels loop while artists and partners autoplay and the video galle
   assert.equal(artists.stopCount, 1);
 });
 
+test("video gallery shows fewer slides than it contains at every configured breakpoint", () => {
+  const { elements } = initializeCarousels();
+  const gallery = elements.get(".js-gallery-swiper");
+  const videoCount = 4;
+  const visibleSlides = [
+    gallery.configuration.slidesPerView,
+    ...Object.values(gallery.configuration.breakpoints).map(({ slidesPerView }) => slidesPerView),
+  ];
+
+  assert.ok(
+    visibleSlides.every((count) => count < videoCount),
+    `gallery should keep at least one of its ${videoCount} videos outside the viewport for navigation`,
+  );
+});
+
 test("carousel autoplay follows changes to the system reduced-motion preference", () => {
   const { elements, listeners } = initializeCarousels(true);
   const artists = elements.get(".js-partners-swiper");
