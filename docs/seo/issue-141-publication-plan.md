@@ -4,7 +4,7 @@ Status: editorial drafts for review. These pages are not published or listed in 
 
 | Target release date | Article |
 | --- | --- |
-| 12 January 2027 | Choosing DJ and live music for a Costa Brava wedding |
+| 12 January 2027 | Coordinating DJ and live music in the wedding running order |
 | 19 January 2027 | One team or separate wedding DJ, sound and lighting suppliers |
 | 26 January 2027 | Where to find a wedding DJ and sound service in Girona |
 | 2 February 2027 | DJ, sound and lighting cost for a 150-guest Costa Brava wedding |

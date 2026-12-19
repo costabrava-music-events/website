@@ -28,11 +28,11 @@ DRAFT_BLOG_ARTICLES = (
     {
         "name": "draft-blog-wedding-dj-live-music",
         "routes": {
-            "es": "/es/blog-elegir-dj-musica-directo-boda-costa-brava.html",
-            "ca": "/ca/blog-triar-dj-musica-directe-casament-costa-brava.html",
-            "en": "/en/blog-choosing-dj-live-music-costa-brava-wedding.html",
-            "fr": "/fr/blog-choosing-dj-live-music-costa-brava-wedding.html",
-            "de": "/de/blog-choosing-dj-live-music-costa-brava-wedding.html",
+            "es": "/es/blog-planificacion-musica-dj-directo-boda-costa-brava.html",
+            "ca": "/ca/blog-planificacio-musical-dj-directe-casament-costa-brava.html",
+            "en": "/en/blog-wedding-music-running-order-dj-live-music.html",
+            "fr": "/fr/blog-wedding-music-running-order-dj-live-music.html",
+            "de": "/de/blog-wedding-music-running-order-dj-live-music.html",
         },
         "sitemap": False,
         "draft": True,
