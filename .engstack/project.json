@@ -98,6 +98,14 @@
       "cwd": "."
     },
     {
+      "name": "Quote domain, normalization and amount validation",
+      "argv": ["node", "--test", "presupuestos/quote-domain.test.mjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
       "name": "Private artist catalog and quote integration",
       "argv": ["node", "--test", "presupuestos/artist-catalog.test.mjs"],
       "kind": "test",

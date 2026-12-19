@@ -3,10 +3,11 @@
 Accede al editor desde el sitio publicado. El acceso se realiza con Google y
 solo permite la cuenta administradora configurada en Firebase.
 
-- `data.js`: catàleg de preus, plantilles, IVA, paga i senyal i dades de l'empresa.
+- `data.js`: catàleg de preus, plantilles, IVA, paga i senyal, textos i dades de l'empresa.
+- `quote-domain.mjs`: creació i normalització de l'estat, localització de partides i càlculs del pressupost. No depèn del DOM ni de Firebase.
 - `index.html`: editor i vista previa.
 - `styles.css`: disseny de pantalla i impressio.
-- `app.js`: editor, borrador local y guardado del histórico en Firestore.
+- `app.js`: interfície de l'editor, autenticació, borrador local i guardat de l'històric a Firestore. Abans de guardar, imprimir o copiar el resum, comprova les entrades numèriques i que els imports es puguin calcular.
 - `../firestore.rules`: acceso privado y validación de los presupuestos.
 - **Consultar artistas colaboradores** permite buscar fichas privadas, revisarlas y añadir una partida con un precio confirmado para el evento. La importación desde el registro se explica en `../docs/artist-network.md`.
 
@@ -32,3 +33,5 @@ Flux recomanat:
 7. Pulsa `Imprimir / PDF` y guarda el documento como PDF.
 
 Els preus inicials venen dels pressupostos de referencia aportats i s'han deixat com a base editable.
+
+La lògica pura del pressupost es verifica amb `node --test quote-domain.test.mjs`.
