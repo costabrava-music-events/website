@@ -88,8 +88,12 @@ test("all homepage locales hide native video controls and add accessible carouse
   assert.doesNotMatch(readFileSync("assets/css/styles.css", "utf8"), /cbme-swiper-toggle/);
 });
 
-test("artist and partner carousels autoplay while the performance gallery stays still", () => {
+test("all carousels loop while artists and partners autoplay and the video gallery stays still", () => {
   const { elements, listeners } = initializeCarousels();
+  for (const [selector, element] of elements) {
+    assert.equal(element.configuration.loop, true, `${selector} uses a continuous circular loop`);
+    assert.notEqual(element.configuration.rewind, true, `${selector} does not reverse at the end`);
+  }
   assert.equal(elements.get(".js-gallery-swiper").configuration.autoplay.enabled, false);
   assert.equal(elements.get(".js-partners-swiper").configuration.autoplay.enabled, true);
   assert.equal(elements.get(".js-event-partners-swiper").configuration.autoplay.enabled, true);

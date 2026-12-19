@@ -10,7 +10,7 @@
       "cwd": "."
     },
     {
-      "name": "Carousel arrows and hidden video player controls",
+      "name": "Circular carousel arrows and hidden video player controls",
       "argv": ["node", "--test", "assets/js/carousel-motion.test.cjs"],
       "kind": "test",
       "required": true,

@@ -134,8 +134,7 @@
   });
 
   initialize(".js-event-partners-swiper", {
-    loop: false,
-    rewind: true,
+    loop: true,
     speed: 1200,
     slidesPerView: 1.15,
     spaceBetween: 16,
