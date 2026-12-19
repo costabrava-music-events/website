@@ -24,6 +24,56 @@ BASE_URL = "https://costabravamusicevents.com"
 LANGS = ("es", "ca", "en", "fr", "de")
 OG_LOCALES = {"es": "es_ES", "ca": "ca_ES", "en": "en_GB", "fr": "fr_FR", "de": "de_DE"}
 LANG_NAMES = {"es": "Español", "ca": "Català", "en": "English", "fr": "Français", "de": "Deutsch"}
+DRAFT_BLOG_ARTICLES = (
+    {
+        "name": "draft-blog-wedding-dj-live-music",
+        "routes": {
+            "es": "/es/blog-elegir-dj-musica-directo-boda-costa-brava.html",
+            "ca": "/ca/blog-triar-dj-musica-directe-casament-costa-brava.html",
+            "en": "/en/blog-choosing-dj-live-music-costa-brava-wedding.html",
+            "fr": "/fr/blog-choosing-dj-live-music-costa-brava-wedding.html",
+            "de": "/de/blog-choosing-dj-live-music-costa-brava-wedding.html",
+        },
+        "sitemap": False,
+        "draft": True,
+    },
+    {
+        "name": "draft-blog-one-team-or-separate-wedding-production",
+        "routes": {
+            "es": "/es/blog-dj-sonido-iluminacion-un-equipo-boda.html",
+            "ca": "/ca/blog-dj-so-illuminacio-un-equip-casament.html",
+            "en": "/en/blog-one-team-or-separate-wedding-dj-sound-lighting.html",
+            "fr": "/fr/blog-one-team-or-separate-wedding-dj-sound-lighting.html",
+            "de": "/de/blog-one-team-or-separate-wedding-dj-sound-lighting.html",
+        },
+        "sitemap": False,
+        "draft": True,
+    },
+    {
+        "name": "draft-blog-find-wedding-dj-sound-girona",
+        "routes": {
+            "es": "/es/blog-donde-encontrar-dj-sonido-boda-girona.html",
+            "ca": "/ca/blog-on-trobar-dj-so-casament-girona.html",
+            "en": "/en/blog-where-to-find-wedding-dj-sound-girona.html",
+            "fr": "/fr/blog-where-to-find-wedding-dj-sound-girona.html",
+            "de": "/de/blog-where-to-find-wedding-dj-sound-girona.html",
+        },
+        "sitemap": False,
+        "draft": True,
+    },
+    {
+        "name": "draft-blog-cost-dj-sound-lighting-150-guests",
+        "routes": {
+            "es": "/es/blog-cuanto-cuesta-dj-sonido-iluminacion-boda-150-invitados-costa-brava.html",
+            "ca": "/ca/blog-quant-costa-dj-so-illuminacio-casament-150-convidats-costa-brava.html",
+            "en": "/en/blog-wedding-dj-sound-lighting-cost-150-guests-costa-brava.html",
+            "fr": "/fr/blog-wedding-dj-sound-lighting-cost-150-guests-costa-brava.html",
+            "de": "/de/blog-wedding-dj-sound-lighting-cost-150-guests-costa-brava.html",
+        },
+        "sitemap": False,
+        "draft": True,
+    },
+)
 SELECTOR_LABELS = {
     "es": "Seleccionar idioma",
     "ca": "Selecciona la llengua",
@@ -90,12 +140,15 @@ def collect_groups() -> list[dict]:
             "sitemap": True,
         }
     ]
+    draft_es_routes = {group["routes"]["es"] for group in DRAFT_BLOG_ARTICLES}
     for es_page in sorted((ROOT / "es").glob("*.html")):
         if es_page.name == "index.html":
             continue  # This is a duplicate of the canonical Spanish homepage.
         en_route = alternate_route(es_page, "en")
         ca_route = alternate_route(es_page, "ca")
         es_route = canonical_route(es_page)
+        if es_route in draft_es_routes:
+            continue
         slug = Path(en_route).name
         groups.append({
             "name": es_page.stem,
@@ -108,6 +161,7 @@ def collect_groups() -> list[dict]:
             },
             "sitemap": True,
         })
+    groups.extend(DRAFT_BLOG_ARTICLES)
     groups.extend([
         {"name": "contact", "routes": {"es": "/contact.html", "fr": "/fr/contact.html", "de": "/de/contact.html"}, "sitemap": True},
         {"name": "feedback", "routes": {"es": "/feedback.html", "fr": "/fr/feedback.html", "de": "/de/feedback.html"}, "sitemap": False},
@@ -605,6 +659,16 @@ def validate_page(source: str, group: dict, language: str, english_source: str |
     description = re.search(r'<meta\b(?=[^>]*\bname=["\']description["\'])[^>]*>', source, re.I | re.S)
     if not description or not (attribute(description.group(0), "content") or "").strip():
         errors.append("meta description")
+    if group.get("draft"):
+        robots = re.search(r'<meta\b(?=[^>]*\bname=["\']robots["\'])[^>]*>', source, re.I | re.S)
+        robots_directives = {
+            directive.strip().casefold()
+            for directive in (attribute(robots.group(0), "content") or "").split(",")
+        } if robots else set()
+        if "noindex" not in robots_directives:
+            errors.append("draft must be noindex")
+        if re.search(r'"datePublished"\s*:', source):
+            errors.append("draft must not claim a publication date")
     if re.search(r"</a>(?=[^\W\d_])", source, re.I):
         errors.append("missing space after inline link")
 
@@ -822,6 +886,8 @@ def update_sitemap(groups: list[dict], today: str) -> str:
                 raise ValueError(f"Unexpected or missing sitemap route: {route}")
     if "/fr/feedback.html" in result or "/de/feedback.html" in result:
         raise ValueError("Feedback survey must stay out of the indexable sitemap")
+    if any(BASE_URL + route in result for group in groups if group.get("draft") for route in group["routes"].values()):
+        raise ValueError("Scheduled blog drafts must stay out of the indexable sitemap")
     return result
 
 
@@ -855,7 +921,7 @@ def main() -> int:
     if errors:
         print("Localized route files need synchronization: " + ", ".join(errors), file=sys.stderr)
         return 1
-    print(f"Locale routes verified: {len(groups)} equivalent page groups across ES/CA/EN/FR/DE; sitemap excludes budgets and feedback.")
+    print(f"Locale routes verified: {len(groups)} equivalent page groups across ES/CA/EN/FR/DE; sitemap excludes budgets, feedback and scheduled blog drafts.")
     return 0
 
 
