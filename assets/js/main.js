@@ -56,6 +56,10 @@
     1024: { slidesPerView: 3.0, spaceBetween: 18 },
     1280: { slidesPerView: 4.0, spaceBetween: 20 },
   };
+  const videoGalleryBreakpoints = {
+    ...breakpoints,
+    1280: { ...breakpoints[1280], slidesPerView: 3.0 },
+  };
 
   const initialize = (selector, options, shouldAutoplay = true) => {
     const el = document.querySelector(selector);
@@ -115,7 +119,7 @@
       disableOnInteraction: false,
       pauseOnMouseEnter: true,
     },
-    breakpoints,
+    breakpoints: videoGalleryBreakpoints,
   }, false);
 
   initialize(".js-partners-swiper", {
