@@ -235,15 +235,15 @@
           <div class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6 lg:px-8">
             <div class="flex justify-center">
               <div class="mx-auto max-w-4xl text-left">
-                <div class="-mb-24 -mt-8 flex justify-center sm:-mt-12">
+                <div class="cbme-hero-logo-wrap flex justify-center">
                   <picture class="block">
-                    <source type="image/webp" srcset="../assets/img/logo-hero-white-text-400.webp 400w, ../assets/img/logo-hero-white-text-512.webp 512w" sizes="(min-width: 640px) 608px, 400px" />
+                    <source type="image/webp" srcset="../assets/img/logo-hero-white-text-400.webp 400w, ../assets/img/logo-hero-white-text-512.webp 512w" sizes="(min-width: 1024px) 256px, (min-width: 640px) 224px, 144px" />
                     <img
                     src="../assets/img/logo-hero-white-text-512.png"
                     width="512"
                     height="512"
                     alt="Costa Brava Music Events"
-                    class="h-[25rem] w-auto object-contain opacity-80 drop-shadow-[0_12px_40px_rgba(0,0,0,0.45)] sm:h-[38rem]"
+                    class="cbme-hero-logo w-auto object-contain opacity-80 drop-shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
@@ -251,22 +251,22 @@
                   </picture>
                 </div>
                 <h1
-                  class="cbme-hero-title -mt-2 text-center text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
+                  class="cbme-hero-title mt-1 text-center text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
                 >
                   <span data-i18n="hero_title">La musique rendra votre mariage à destination inoubliable.</span>
                 </h1>
                 <p
-                  class="cbme-hero-subtitle mt-3 text-center text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl"
+                  class="cbme-hero-subtitle text-center font-bold tracking-tight text-white"
                 >
-                  <span data-i18n="hero_subtitle">Une équipe locale coordonne chaque étape, du premier échange à la dernière chanson.</span>
+                  <span data-i18n="hero_subtitle">Une équipe coordonne la musique, le son et l’éclairage du début à la fin.</span>
                 </p>
                 <p
-                  class="mx-auto mt-4 max-w-2xl text-center text-base font-semibold leading-relaxed text-white/90 sm:text-lg"
+                  class="cbme-hero-proof text-center font-semibold text-white/90"
                   data-i18n="hero_proof"
                 >
                   Plus de 20 ans d’expérience et plus de 120 clients.
                 </p>
-                <div class="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+                <div class="cbme-hero-actions">
                   <a
                     href="#contacto"
                     data-cta-location="hero"
@@ -284,29 +284,35 @@
                     <span data-i18n="hero_cta_whatsapp">Nous contacter sur WhatsApp</span>
                   </a>
                 </div>
-
-                <div
-                  class="cbme-hero-copy mt-5 text-lg font-bold leading-relaxed text-white sm:text-xl"
-                >
-                  <p data-i18n-html="hero_intro">
-                    Pour les couples qui organisent leur mariage depuis l’étranger, nous réunissons DJ, musique live, sonorisation, éclairage et coordination le jour J pour les mariages à destination et événements privés sur la Costa Brava et en Catalogne. Une équipe locale, un interlocuteur unique et une célébration qui vous ressemble.
-                  </p>
-                  <p class="mt-3" data-i18n="hero_offers_title">Tout ce qu’il faut pour créer l’ambiance souhaitée:</p>
-                  <ul class="list-disc pl-10 sm:pl-12">
-                    <li data-i18n="hero_bullet_1">Des DJ professionnels et une sélection musicale pensée pour vos invités</li>
-                    <li data-i18n="hero_bullet_2">Musique live pour la cérémonie, le cocktail, le dîner et les moments clés</li>
-                    <li data-i18n="hero_bullet_3">Une sonorisation claire, adaptée à votre lieu</li>
-                    <li data-i18n="hero_bullet_4">Un éclairage qui donne à chaque espace sa propre atmosphère</li>
-                    <li data-i18n="hero_bullet_5">Une coordination technique pour que la journée se déroule sans accroc</li>
-                  </ul>
-                  <p class="mt-3" data-i18n="hero_outro">De la cérémonie à la dernière chanson, nous veillons au bon déroulement de la journée pour que vous puissiez en profiter pleinement.</p>
-                  <p class="mt-2 text-center" data-i18n="hero_signature">Vous imaginez l’ambiance. Nous la créons.</p>
-                </div>
               </div>
             </div>
           </div>
 
           <div class="h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
+        </div>
+      </section>
+
+      <section class="cbme-home-details" aria-labelledby="home-services-heading">
+        <div class="cbme-home-details-panel">
+          <div class="cbme-home-details-grid">
+            <div>
+              <h2 id="home-services-heading" class="cbme-home-details-heading">
+                <span data-i18n="hero_offers_title">Tout ce qu’il faut pour créer l’ambiance souhaitée:</span>
+              </h2>
+              <p class="cbme-home-details-intro" data-i18n-html="hero_intro">Pour les couples qui organisent leur mariage depuis l’étranger, nous réunissons DJ, musique live, sonorisation, éclairage et coordination le jour J pour les mariages à destination et événements privés sur la Costa Brava et en Catalogne. Une équipe locale, un interlocuteur unique et une célébration qui vous ressemble.</p>
+            </div>
+            <ul class="cbme-home-details-list">
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_1">Des DJ professionnels et une sélection musicale pensée pour vos invités</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_2">Musique live pour la cérémonie, le cocktail, le dîner et les moments clés</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_3">Une sonorisation claire, adaptée à votre lieu</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_4">Un éclairage qui donne à chaque espace sa propre atmosphère</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_5">Une coordination technique pour que la journée se déroule sans accroc</li>
+            </ul>
+          </div>
+          <div class="cbme-home-details-closing">
+            <p data-i18n="hero_outro">De la cérémonie à la dernière chanson, nous veillons au bon déroulement de la journée pour que vous puissiez en profiter pleinement.</p>
+            <p class="cbme-home-details-signature" data-i18n="hero_signature">Vous imaginez l’ambiance. Nous la créons.</p>
+          </div>
         </div>
       </section>
 

@@ -235,15 +235,15 @@
           <div class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6 lg:px-8">
             <div class="flex justify-center">
               <div class="mx-auto max-w-4xl text-left">
-                <div class="-mb-24 -mt-8 flex justify-center sm:-mt-12">
+                <div class="cbme-hero-logo-wrap flex justify-center">
                   <picture class="block">
-                    <source type="image/webp" srcset="../assets/img/logo-hero-white-text-400.webp 400w, ../assets/img/logo-hero-white-text-512.webp 512w" sizes="(min-width: 640px) 608px, 400px" />
+                    <source type="image/webp" srcset="../assets/img/logo-hero-white-text-400.webp 400w, ../assets/img/logo-hero-white-text-512.webp 512w" sizes="(min-width: 1024px) 256px, (min-width: 640px) 224px, 144px" />
                     <img
                     src="../assets/img/logo-hero-white-text-512.png"
                     width="512"
                     height="512"
                     alt="Costa Brava Music Events"
-                    class="h-[25rem] w-auto object-contain opacity-80 drop-shadow-[0_12px_40px_rgba(0,0,0,0.45)] sm:h-[38rem]"
+                    class="cbme-hero-logo w-auto object-contain opacity-80 drop-shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
@@ -251,22 +251,22 @@
                   </picture>
                 </div>
                 <h1
-                  class="cbme-hero-title -mt-2 text-center text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
+                  class="cbme-hero-title mt-1 text-center text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
                 >
                   <span data-i18n="hero_title">Your destination wedding, remembered for the music.</span>
                 </h1>
                 <p
-                  class="cbme-hero-subtitle mt-3 text-center text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl"
+                  class="cbme-hero-subtitle text-center font-bold tracking-tight text-white"
                 >
-                  <span data-i18n="hero_subtitle">One local team coordinates it all, from the first briefing to the final song.</span>
+                  <span data-i18n="hero_subtitle">One team coordinates music, sound and lighting from start to finish.</span>
                 </p>
                 <p
-                  class="mx-auto mt-4 max-w-2xl text-center text-base font-semibold leading-relaxed text-white/90 sm:text-lg"
+                  class="cbme-hero-proof text-center font-semibold text-white/90"
                   data-i18n="hero_proof"
                 >
                   Over 20 years of experience and more than 120 clients.
                 </p>
-                <div class="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+                <div class="cbme-hero-actions">
                   <a
                     href="#contacto"
                     data-cta-location="hero"
@@ -284,29 +284,35 @@
                     <span data-i18n="hero_cta_whatsapp">Talk to us on WhatsApp</span>
                   </a>
                 </div>
-
-                <div
-                  class="cbme-hero-copy mt-5 text-lg font-bold leading-relaxed text-white sm:text-xl"
-                >
-                  <p data-i18n-html="hero_intro">
-                    For couples planning from abroad, we bring together DJs, live music, sound, lighting and on-the-day coordination for destination weddings and private events across the Costa Brava and Catalonia. One local team, one clear point of contact, and a celebration that feels like yours.
-                  </p>
-                  <p class="mt-3" data-i18n="hero_offers_title">Everything you need to shape the atmosphere:</p>
-                  <ul class="list-disc pl-10 sm:pl-12">
-                    <li data-i18n="hero_bullet_1">Professional DJs and a music plan built around your guests</li>
-                    <li data-i18n="hero_bullet_2">Live music for the ceremony, cocktail hour, dinner or key moments</li>
-                    <li data-i18n="hero_bullet_3">Clear, well-sized sound for your venue</li>
-                    <li data-i18n="hero_bullet_4">Lighting that gives every space its own atmosphere</li>
-                    <li data-i18n="hero_bullet_5">Technical coordination so the day runs smoothly</li>
-                  </ul>
-                  <p class="mt-3" data-i18n="hero_outro">From the ceremony to the final song, we look after the flow of the day so you can enjoy it.</p>
-                  <p class="mt-2 text-center" data-i18n="hero_signature">You set the feeling. We bring it to life.</p>
-                </div>
               </div>
             </div>
           </div>
 
           <div class="h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
+        </div>
+      </section>
+
+      <section class="cbme-home-details" aria-labelledby="home-services-heading">
+        <div class="cbme-home-details-panel">
+          <div class="cbme-home-details-grid">
+            <div>
+              <h2 id="home-services-heading" class="cbme-home-details-heading">
+                <span data-i18n="hero_offers_title">Everything you need to shape the atmosphere:</span>
+              </h2>
+              <p class="cbme-home-details-intro" data-i18n-html="hero_intro">For couples planning from abroad, we bring together DJs, live music, sound, lighting and on-the-day coordination for destination weddings and private events across the Costa Brava and Catalonia. One local team, one clear point of contact, and a celebration that feels like yours.</p>
+            </div>
+            <ul class="cbme-home-details-list">
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_1">Professional DJs and a music plan built around your guests</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_2">Live music for the ceremony, cocktail hour, dinner or key moments</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_3">Clear, well-sized sound for your venue</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_4">Lighting that gives every space its own atmosphere</li>
+              <li class="cbme-home-details-item" data-i18n="hero_bullet_5">Technical coordination so the day runs smoothly</li>
+            </ul>
+          </div>
+          <div class="cbme-home-details-closing">
+            <p data-i18n="hero_outro">From the ceremony to the final song, we look after the flow of the day so you can enjoy it.</p>
+            <p class="cbme-home-details-signature" data-i18n="hero_signature">You set the feeling. We bring it to life.</p>
+          </div>
         </div>
       </section>
 
