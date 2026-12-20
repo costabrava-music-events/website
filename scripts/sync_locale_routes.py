@@ -24,9 +24,11 @@ BASE_URL = "https://costabravamusicevents.com"
 LANGS = ("es", "ca", "en", "fr", "de")
 OG_LOCALES = {"es": "es_ES", "ca": "ca_ES", "en": "en_GB", "fr": "fr_FR", "de": "de_DE"}
 LANG_NAMES = {"es": "Español", "ca": "Català", "en": "English", "fr": "Français", "de": "Deutsch"}
-DRAFT_BLOG_ARTICLES = (
+PUBLISHED_BLOG_ARTICLES = (
     {
-        "name": "draft-blog-wedding-dj-live-music",
+        "name": "blog-wedding-dj-live-music",
+        "date_published": "2026-11-24",
+        "date_modified": "2026-12-20",
         "routes": {
             "es": "/es/blog-planificacion-musica-dj-directo-boda-costa-brava.html",
             "ca": "/ca/blog-planificacio-musical-dj-directe-casament-costa-brava.html",
@@ -34,11 +36,13 @@ DRAFT_BLOG_ARTICLES = (
             "fr": "/fr/blog-wedding-music-running-order-dj-live-music.html",
             "de": "/de/blog-wedding-music-running-order-dj-live-music.html",
         },
-        "sitemap": False,
-        "draft": True,
+        "sitemap": True,
+        "allow_new_sitemap_routes": True,
     },
     {
-        "name": "draft-blog-one-team-or-separate-wedding-production",
+        "name": "blog-one-team-or-separate-wedding-production",
+        "date_published": "2026-12-01",
+        "date_modified": "2026-12-20",
         "routes": {
             "es": "/es/blog-dj-sonido-iluminacion-un-equipo-boda.html",
             "ca": "/ca/blog-dj-so-illuminacio-un-equip-casament.html",
@@ -46,11 +50,13 @@ DRAFT_BLOG_ARTICLES = (
             "fr": "/fr/blog-one-team-or-separate-wedding-dj-sound-lighting.html",
             "de": "/de/blog-one-team-or-separate-wedding-dj-sound-lighting.html",
         },
-        "sitemap": False,
-        "draft": True,
+        "sitemap": True,
+        "allow_new_sitemap_routes": True,
     },
     {
-        "name": "draft-blog-find-wedding-dj-sound-girona",
+        "name": "blog-find-wedding-dj-sound-girona",
+        "date_published": "2026-12-08",
+        "date_modified": "2026-12-20",
         "routes": {
             "es": "/es/blog-donde-encontrar-dj-sonido-boda-girona.html",
             "ca": "/ca/blog-on-trobar-dj-so-casament-girona.html",
@@ -58,11 +64,13 @@ DRAFT_BLOG_ARTICLES = (
             "fr": "/fr/blog-where-to-find-wedding-dj-sound-girona.html",
             "de": "/de/blog-where-to-find-wedding-dj-sound-girona.html",
         },
-        "sitemap": False,
-        "draft": True,
+        "sitemap": True,
+        "allow_new_sitemap_routes": True,
     },
     {
-        "name": "draft-blog-cost-dj-sound-lighting-150-guests",
+        "name": "blog-cost-dj-sound-lighting-150-guests",
+        "date_published": "2026-12-15",
+        "date_modified": "2026-12-20",
         "routes": {
             "es": "/es/blog-cuanto-cuesta-dj-sonido-iluminacion-boda-150-invitados-costa-brava.html",
             "ca": "/ca/blog-quant-costa-dj-so-illuminacio-casament-150-convidats-costa-brava.html",
@@ -70,8 +78,8 @@ DRAFT_BLOG_ARTICLES = (
             "fr": "/fr/blog-wedding-dj-sound-lighting-cost-150-guests-costa-brava.html",
             "de": "/de/blog-wedding-dj-sound-lighting-cost-150-guests-costa-brava.html",
         },
-        "sitemap": False,
-        "draft": True,
+        "sitemap": True,
+        "allow_new_sitemap_routes": True,
     },
 )
 SELECTOR_LABELS = {
@@ -140,14 +148,14 @@ def collect_groups() -> list[dict]:
             "sitemap": True,
         }
     ]
-    draft_es_routes = {group["routes"]["es"] for group in DRAFT_BLOG_ARTICLES}
+    pinned_es_routes = {group["routes"]["es"] for group in PUBLISHED_BLOG_ARTICLES}
     for es_page in sorted((ROOT / "es").glob("*.html")):
         if es_page.name == "index.html":
             continue  # This is a duplicate of the canonical Spanish homepage.
         en_route = alternate_route(es_page, "en")
         ca_route = alternate_route(es_page, "ca")
         es_route = canonical_route(es_page)
-        if es_route in draft_es_routes:
+        if es_route in pinned_es_routes:
             continue
         slug = Path(en_route).name
         groups.append({
@@ -161,7 +169,7 @@ def collect_groups() -> list[dict]:
             },
             "sitemap": True,
         })
-    groups.extend(DRAFT_BLOG_ARTICLES)
+    groups.extend(PUBLISHED_BLOG_ARTICLES)
     groups.extend([
         {"name": "contact", "routes": {"es": "/contact.html", "fr": "/fr/contact.html", "de": "/de/contact.html"}, "sitemap": True},
         {"name": "feedback", "routes": {"es": "/feedback.html", "fr": "/fr/feedback.html", "de": "/de/feedback.html"}, "sitemap": False},
@@ -669,6 +677,35 @@ def validate_page(source: str, group: dict, language: str, english_source: str |
             errors.append("draft must be noindex")
         if re.search(r'"datePublished"\s*:', source):
             errors.append("draft must not claim a publication date")
+    if group.get("date_published"):
+        robots = re.search(r'<meta\b(?=[^>]*\bname=["\']robots["\'])[^>]*>', source, re.I | re.S)
+        robots_directives = {
+            directive.strip().casefold()
+            for directive in (attribute(robots.group(0), "content") or "").split(",")
+        } if robots else set()
+        if "noindex" in robots_directives or "index" not in robots_directives:
+            errors.append("published article must be indexable")
+        blog_postings = []
+        for script in re.findall(
+            r'<script\b(?=[^>]*\btype=["\']application/ld\+json["\'])[^>]*>([\s\S]*?)</script>',
+            source,
+            re.I,
+        ):
+            try:
+                data = json.loads(script)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(data, dict) and data.get("@type") == "BlogPosting":
+                blog_postings.append(data)
+        if not any(
+            posting.get("datePublished") == group["date_published"]
+            and posting.get("dateModified") == group["date_modified"]
+            for posting in blog_postings
+        ):
+            errors.append("BlogPosting dates do not match the publication record")
+        visible_date = re.search(r'<time\b[^>]*\bdatetime=["\']([^"\']+)["\'][^>]*>', source, re.I)
+        if not visible_date or visible_date.group(1) != group["date_published"]:
+            errors.append("visible publication date does not match BlogPosting")
     if re.search(r"</a>(?=[^\W\d_])", source, re.I):
         errors.append("missing space after inline link")
 
@@ -831,15 +868,18 @@ def update_sitemap(groups: list[dict], today: str) -> str:
         if not group["sitemap"]:
             continue
         base_loc = BASE_URL + group["routes"]["es"]
-        if base_loc not in by_loc:
+        allow_new_routes = group.get("allow_new_sitemap_routes", False)
+        if base_loc not in by_loc and not allow_new_routes:
             raise ValueError(f"Sitemap is missing the source URL: {base_loc}")
+        template = by_loc.get(base_loc) or next(iter(by_loc.values()), None)
+        if template is None:
+            raise ValueError("Cannot create a sitemap entry without an existing URL template")
         for language, route in group["routes"].items():
             loc = BASE_URL + route
             is_new = loc not in by_loc
             if is_new:
-                if language not in ("fr", "de"):
+                if language not in ("fr", "de") and not allow_new_routes:
                     raise ValueError(f"Sitemap is missing an existing locale: {loc}")
-                template = by_loc[base_loc]
                 block = re.sub(r"<loc>.*?</loc>", f"<loc>{loc}</loc>", template, count=1, flags=re.S)
                 block = re.sub(r"<lastmod>.*?</lastmod>", f"<lastmod>{today}</lastmod>", block, count=1, flags=re.S)
                 by_loc[loc] = block
@@ -921,7 +961,7 @@ def main() -> int:
     if errors:
         print("Localized route files need synchronization: " + ", ".join(errors), file=sys.stderr)
         return 1
-    print(f"Locale routes verified: {len(groups)} equivalent page groups across ES/CA/EN/FR/DE; sitemap excludes budgets, feedback and scheduled blog drafts.")
+    print(f"Locale routes verified: {len(groups)} equivalent page groups across ES/CA/EN/FR/DE; sitemap includes published pages and excludes budgets and feedback.")
     return 0
 
 
