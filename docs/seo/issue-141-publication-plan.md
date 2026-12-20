@@ -1,23 +1,16 @@
-# Issue 141: draft publication plan
+# Issue #141: publicación de cuatro artículos localizados
 
-Status: editorial drafts for review. These pages are not published or listed in the public blog indexes or sitemap.
+Las cuatro guías están activadas para publicación en el blog en cinco idiomas. Las 20 páginas usan `index,follow`; cada una tiene una fecha visible y `BlogPosting` con `datePublished` y `dateModified`. Los cinco índices del blog enlazan los cuatro temas y el sitemap incluye las 20 rutas canónicas con enlaces alternos.
 
-| Target release date | Article |
+| Fecha editorial | Artículo |
 | --- | --- |
-| 12 January 2027 | Coordinating DJ and live music in the wedding running order |
-| 19 January 2027 | One team or separate wedding DJ, sound and lighting suppliers |
-| 26 January 2027 | Where to find a wedding DJ and sound service in Girona |
-| 2 February 2027 | DJ, sound and lighting cost for a 150-guest Costa Brava wedding |
+| 24 de noviembre de 2026 | Coordinar DJ y música en directo dentro del horario de boda |
+| 1 de diciembre de 2026 | Un solo equipo o proveedores separados de DJ, sonido e iluminación |
+| 8 de diciembre de 2026 | Dónde encontrar DJ y sonido para una boda en Girona |
+| 15 de diciembre de 2026 | Coste de DJ, sonido e iluminación para una boda de 150 invitados |
 
-These are proposed weekly release dates, not publication dates. If an article is released later, its visible date and `datePublished` must use the actual release date. Keep the localized versions on the same release date.
+Las fechas visibles y `datePublished` anteriores al 20 de diciembre se mantienen por petición expresa del propietario para distinguir las entradas. Las páginas pasan a ser públicas al desplegar esta revisión; `dateModified` y el `<lastmod>` del sitemap reflejan la modificación real del 20 de diciembre de 2026.
 
-## Activation checklist
+Google Search Central indica que la fecha debe reflejar la publicación o actualización de la página: <https://developers.google.com/search/docs/appearance/publication-dates>. Las fechas distintas fueron seleccionadas por el propietario; como las páginas se publican ahora, Google puede ignorar las fechas retroactivas o mostrar la fecha de publicación real. La fecha visible y `datePublished` coinciden en cada idioma; `dateModified` refleja la edición real.
 
-On each approved release date:
-
-1. Remove the article group from `DRAFT_BLOG_ARTICLES` in `scripts/sync_locale_routes.py` so the Spanish route is checked as a published route.
-2. Change all five pages to `index,follow`; add the actual localized visible date and matching `datePublished`/`dateModified` values to their `BlogPosting` data.
-3. Add a card to each locale's `blog.html` in date order and add the five canonical routes with reciprocal hreflang entries to `sitemap.xml`.
-4. Run `python3 scripts/sync_locale_routes.py` and the relevant link audit after the release edits.
-
-The fourth article deliberately contains no price range. No current owner-approved public CBME price for this package was supplied for this work, and private client quotations are not a substitute. Keep the cost factors and request flow unless the owner supplies a price approved for public use.
+El artículo de 150 invitados no incluye tarifas porque no se aprobó ningún precio público para este paquete. Mantiene una lista de seis partidas para pedir y comparar presupuestos, sin usar importes privados de clientes.

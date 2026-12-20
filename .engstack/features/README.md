@@ -18,8 +18,9 @@
 
 - Homepages, all blog articles and hubs, service pages and local guides are available in Spanish, Catalan, English, French and German. French and German versions were added for the existing Spanish contact and feedback pages. `/presupuestos/` is excluded.
 - Each translated page has a locale-specific canonical URL, reciprocal `hreflang` links, Open Graph locale metadata, a localized language selector and internal links within its locale. New French and German routes use the English page slug.
+- The four issue #141 wedding articles are published and linked from all five blog indexes. Their 20 locale pages use `index,follow`, visible byline dates and `BlogPosting` dates; all canonical locale routes appear in `sitemap.xml` with the actual sitemap modification date.
 - The analytics-consent notice and settings use the current page language, including French and German.
-- `python3 scripts/sync_locale_routes.py` verifies route inventory, metadata, selectors, localized links and sitemap coverage. The quotes tool and feedback survey stay out of the public sitemap.
+- `python3 scripts/sync_locale_routes.py` verifies route inventory, metadata, selectors, localized links and sitemap coverage, and can add newly published canonical routes for all five locales. The quotes tool and feedback survey stay out of the public sitemap.
 
 ## Portadas públicas: carga móvil
 
