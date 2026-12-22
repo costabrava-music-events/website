@@ -14,6 +14,14 @@
       "locale": "en"
     },
     {
+      "path": "fr/index.html",
+      "locale": "fr"
+    },
+    {
+      "path": "de/index.html",
+      "locale": "de"
+    },
+    {
       "path": "contact.html",
       "locale": "es"
     },
@@ -106,7 +114,8 @@
       "form_message": "Mensaje",
       "form_optional_details": "Añadir datos del evento (opcional; ayuda a ajustar el presupuesto)",
       "form_submit": "Enviar",
-      "form_privacy": "Usaremos tus datos solo para responder a tu solicitud.",
+      "form_privacy": "Usaremos los datos que nos envíes para gestionar y responder a tu consulta. Formspree procesa el envío. La analítica es opcional y no afecta al formulario.",
+      "form_analytics_preferences": "Cambiar preferencias de analítica",
       "sending": "Enviando...",
       "success": "Gracias. Hemos recibido tu mensaje.",
       "error": "No se ha podido enviar el mensaje. Inténtalo de nuevo."
@@ -131,7 +140,8 @@
       "form_message": "Missatge",
       "form_optional_details": "Afegir dades de l'esdeveniment (opcional; ajuda a ajustar el pressupost)",
       "form_submit": "Enviar",
-      "form_privacy": "Farem servir les teves dades només per respondre la sol·licitud.",
+      "form_privacy": "Farem servir les dades que ens enviïs per gestionar i respondre la teva consulta. Formspree processa l'enviament. L'analítica és opcional i no afecta el formulari.",
+      "form_analytics_preferences": "Canviar les preferències d'analítica",
       "sending": "Enviant...",
       "success": "Gràcies. Hem rebut el teu missatge.",
       "error": "No s'ha pogut enviar el missatge. Torna-ho a provar."
@@ -156,7 +166,8 @@
       "form_message": "Message",
       "form_optional_details": "Add event details (optional; helps tailor your proposal)",
       "form_submit": "Send",
-      "form_privacy": "We will only use your details to respond to your request.",
+      "form_privacy": "We use the details you send to handle and reply to your enquiry. Formspree processes the submission. Analytics is optional and does not affect the form.",
+      "form_analytics_preferences": "Change analytics preferences",
       "sending": "Sending...",
       "success": "Thanks. Your message has been received.",
       "error": "The message could not be sent. Please try again."
@@ -181,7 +192,8 @@
       "form_message": "Message",
       "form_optional_details": "Ajouter des détails sur l’événement (facultatif, pour adapter notre proposition)",
       "form_submit": "Envoyer",
-      "form_privacy": "Nous utiliserons vos coordonnées uniquement pour répondre à votre demande.",
+      "form_privacy": "Nous utiliserons les informations envoyées pour traiter votre demande et y répondre. Formspree traite l'envoi. L’analyse est facultative et n’affecte pas le formulaire.",
+      "form_analytics_preferences": "Modifier mes préférences d’analyse",
       "sending": "Envoi en cours…",
       "success": "Merci. Nous avons bien reçu votre message.",
       "error": "L’envoi du message a échoué. Veuillez réessayer."
@@ -206,7 +218,8 @@
       "form_message": "Nachricht",
       "form_optional_details": "Veranstaltungsdetails ergänzen (optional, hilft uns bei einem passenden Angebot)",
       "form_submit": "Senden",
-      "form_privacy": "Wir verwenden Ihre Angaben ausschließlich, um Ihre Anfrage zu beantworten.",
+      "form_privacy": "Wir verwenden die übermittelten Angaben, um Ihre Anfrage zu bearbeiten und zu beantworten. Formspree verarbeitet die Übermittlung. Die Analyse ist optional und hat keinen Einfluss auf das Formular.",
+      "form_analytics_preferences": "Analyse-Einstellungen ändern",
       "sending": "Wird gesendet …",
       "success": "Vielen Dank. Wir haben Ihre Nachricht erhalten.",
       "error": "Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut."

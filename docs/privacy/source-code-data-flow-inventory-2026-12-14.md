@@ -47,10 +47,18 @@ La consola de GA4 no valida la configuración de Formspree/Firebase ni su conser
 
 ## Cambio técnico del 15/12/2026
 
-El inventario anterior describe el estado revisado el 14/12. El código ahora espera una elección afirmativa antes de cargar GA4 o guardar atribución. La preferencia se conserva en `localStorage` y se puede modificar desde el pie de página. Al revocarla se desactivan los eventos propios y se eliminan las claves de sesión y las cookies de GA accesibles. La configuración de código desactiva Google Signals y la personalización publicitaria.
+El inventario anterior describe el estado revisado el 14/12. El código ahora espera una elección afirmativa antes de cargar GA4 o guardar atribución. La preferencia se conserva en `localStorage` y se puede modificar desde un control junto al formulario. Al revocarla se desactivan los eventos propios y se eliminan las claves de sesión y las cookies de GA accesibles. La configuración de código desactiva Google Signals y la personalización publicitaria.
 
 El formulario conserva su envío independiente. Las pruebas locales simulan las respuestas de red y no validan la recepción en producción. Siguen pendientes los datos del responsable, el aviso completo y la revisión de las consolas y terceros indicados arriba.
 
 Los parámetros de campaña se limitan a identificadores breves y se descartan valores con secuencias numéricas largas. La configuración de GA4 recibe los identificadores aceptados para atribución. La URL de página omite la consulta y el referente externo se limita al origen. Los eventos de contacto dejan de incluir el número o la dirección del enlace.
 
 La implementación sigue los comandos de consentimiento y la desactivación de Analytics descritos en la [documentación de Google](https://developers.google.com/tag-platform/security/guides/consent) y sus [ajustes de privacidad](https://developers.google.com/tag-platform/security/guides/privacy). La verificación con una etiqueta real y la configuración externa sigue pendiente.
+
+## Revisión técnica para el issue #101 (22/12/2026)
+
+- El resumen junto a los formularios indica que se usan los datos enviados para gestionar y responder la consulta, que el envío pasa por Formspree y que la analítica es opcional. No afirma que los datos se usen exclusivamente para responder.
+- Cada formulario de contacto tiene un botón de tipo `button` que abre el mismo panel de preferencias de analítica. La opción guardada se puede cambiar después de la primera elección; el botón no pertenece al pie ni participa en el envío.
+- La elección denegada deja el envío de Formspree disponible. La telemetría personalizada contiene categorías y marcadores booleanos; no incluye nombre, correo, teléfono, dirección del evento ni texto del mensaje.
+- No se ha podido confirmar la configuración actual del flujo de GA4 ni la conservación y borrado del buzón de Formspree. La página pública de [planes de Formspree](https://formspree.io/plans/) distingue el historial visible del plan Free (30 días) de la eliminación de envíos; esos 30 días no se declaran como plazo de borrado de los datos. El plan y la configuración de esta cuenta siguen sin verificar.
+- El aviso completo sigue pendiente de la identidad y dirección del responsable, el contacto específico de privacidad, los plazos aplicables a consultas y correos, y la validación externa de terceros. Estos datos no se completan por inferencia.

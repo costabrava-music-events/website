@@ -194,7 +194,7 @@ test("keeps analytics off until consent, and sends contact forms after rejection
   }
 });
 
-test("supports consent and cross-tab revocation without a persistent footer control", async () => {
+test("supports consent and revocation from the persistent form control without a footer control", async () => {
   const { page, externalRequests } = await openHomeWithFormspreeResponse(200, { preconsent: false });
   try {
     await page.getByRole("button", { name: "Aceptar analítica" }).click();
@@ -202,6 +202,16 @@ test("supports consent and cross-tab revocation without a persistent footer cont
     assert.equal(await page.evaluate(() => localStorage.getItem("cbme_analytics_consent_v1")), "granted");
     assert.equal(await page.evaluate(() => sessionStorage.getItem("cbme_utm_attribution") !== null), true);
     assert.equal(await page.locator(".cbme-consent-settings").count(), 0);
+    const formPreferences = page.getByRole("button", { name: "Cambiar preferencias de analítica" });
+    assert.equal(await formPreferences.count(), 1);
+    await formPreferences.click();
+    const dialog = page.getByRole("dialog", { name: "Preferencias de analítica" });
+    assert.equal(await dialog.isVisible(), true);
+    const analyticsOption = dialog.locator('[data-analytics-option]');
+    assert.equal(await analyticsOption.isChecked(), true);
+    await analyticsOption.uncheck();
+    await dialog.getByRole("button", { name: "Guardar preferencias" }).click();
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("cbme-form-preferences-trigger")), true);
     await page.evaluate(() => {
       const key = "cbme_analytics_consent_v1";
       localStorage.setItem(key, "denied");
@@ -213,6 +223,36 @@ test("supports consent and cross-tab revocation without a persistent footer cont
     assert.ok(externalRequests.some((url) => url.includes("googletagmanager.com/gtag")));
     await page.reload({ waitUntil: "domcontentloaded" });
     assert.equal(await page.evaluate(() => Boolean(window.dataLayer)), false);
+  } finally {
+    await page.close();
+  }
+});
+
+test("shows localized privacy copy and a working preference control beside all quote forms", async () => {
+  const { page } = await openHomeWithFormspreeResponse(200);
+  const routes = [
+    ["index.html", "Cambiar preferencias de analítica", "Cancelar"],
+    ["ca/index.html", "Canviar les preferències d'analítica", "Cancel·lar"],
+    ["en/index.html", "Change analytics preferences", "Cancel"],
+    ["fr/index.html", "Modifier mes préférences d’analyse", "Annuler"],
+    ["de/index.html", "Analyse-Einstellungen ändern", "Abbrechen"],
+    ["contact.html", "Cambiar preferencias de analítica", "Cancelar"],
+    ["fr/contact.html", "Modifier mes préférences d’analyse", "Annuler"],
+    ["de/contact.html", "Analyse-Einstellungen ändern", "Abbrechen"],
+  ];
+  try {
+    for (const [route, buttonLabel, cancelLabel] of routes) {
+      await page.goto(pathToFileURL(path.join(root, route)).href, { waitUntil: "domcontentloaded" });
+      const notice = await page.locator('#contact-form [data-i18n="form_privacy"]').textContent();
+      assert.match(notice, /Formspree/);
+      assert.match(notice, /optional|opcional|facultative|optional/i);
+      const trigger = page.getByRole("button", { name: buttonLabel, exact: true });
+      assert.equal(await trigger.count(), 1, `${route}: preference trigger should be visible`);
+      await trigger.click();
+      assert.equal(await page.getByRole("dialog").isVisible(), true, `${route}: preferences dialog should open`);
+      await page.getByRole("button", { name: cancelLabel, exact: true }).click();
+      assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("cbme-form-preferences-trigger")), true, `${route}: focus should return to the trigger`);
+    }
   } finally {
     await page.close();
   }

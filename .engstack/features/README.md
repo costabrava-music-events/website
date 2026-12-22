@@ -2,10 +2,11 @@
 
 ## Quote request form
 
-- Public routes: `/`, `/ca/`, `/en/`.
+- Public routes: `/`, `/ca/`, `/en/`, `/fr/`, `/de/`, `/contact.html`, `/fr/contact.html` and `/de/contact.html`.
 - The contact form posts to the existing Formspree endpoint. When Fetch is available, the page shows localized sending, success or error feedback; without Fetch, the native form submission remains available.
+- A localized notice beside each form says the details are used to handle and reply to the enquiry, names Formspree as the submission processor and clarifies that analytics is optional. A separate button beside the notice reopens analytics preferences; feedback forms are not included.
 - GA4 records `generate_lead` only after a successful Formspree response, using values captured at submit time. Event parameters contain event type, guest-count bucket and presence flags, not contact details.
-- Reproducible checks: `.engstack/project.json` (`node --test tests/contact-form.test.cjs` plus JavaScript syntax checks).
+- Reproducible checks: `.engstack/project.json` (`node --test tests/contact-form.test.cjs`, `node --test tests/analytics-consent.test.cjs` and `node --test tests/contact-form.e2e.test.cjs` plus JavaScript syntax checks).
 - Verification uses a local Formspree mock; it does not send an inquiry. Live receipt and deployed-page behavior remain unverified.
 
 ## Wedding DJ service page
@@ -19,7 +20,7 @@
 - Homepages, all blog articles and hubs, service pages and local guides are available in Spanish, Catalan, English, French and German. French and German versions were added for the existing Spanish contact and feedback pages. `/presupuestos/` is excluded.
 - Each translated page has a locale-specific canonical URL, reciprocal `hreflang` links, Open Graph locale metadata, a localized language selector and internal links within its locale. New French and German routes use the English page slug.
 - The four issue #141 wedding articles are published and linked from all five blog indexes. Their 20 locale pages use `index,follow`, visible byline dates and `BlogPosting` dates; all canonical locale routes appear in `sitemap.xml` with the actual sitemap modification date.
-- The analytics-consent notice and settings use the current page language, including French and German.
+- The analytics-consent notice and settings use the current page language, including French and German. The same localized analytics preference control appears beside each of the eight public contact forms.
 - `python3 scripts/sync_locale_routes.py` verifies route inventory, metadata, selectors, localized links and sitemap coverage, and can add newly published canonical routes for all five locales. The quotes tool and feedback survey stay out of the public sitemap.
 
 ## Portadas públicas: carga móvil
@@ -71,7 +72,7 @@
 
 ## Preferencias de analítica
 
-- Las páginas públicas cargan GA4 únicamente tras aceptar la analítica. El aviso inicial ofrece aceptar, rechazar o configurar y guarda la elección en el navegador; no se muestra un control persistente en el pie de página.
+- Las páginas públicas cargan GA4 únicamente tras aceptar la analítica. El aviso inicial ofrece aceptar, rechazar o configurar y guarda la elección en el navegador. La elección vigente se puede volver a abrir junto a cada formulario de contacto; no se coloca el control en el pie de página.
 - Si se rechaza la analítica, se detienen los eventos propios y se eliminan la atribución de sesión y las cookies de GA accesibles. El formulario de contacto sigue enviándose a Formspree.
-- `node --test tests/analytics-consent.test.cjs` comprueba la carga y los estados iniciales. `node --test tests/contact-form.e2e.test.cjs` verifica la elección, la sincronización entre pestañas y el contacto con red simulada.
+- `node --test tests/analytics-consent.test.cjs` comprueba la carga y los estados iniciales, además del control junto al formulario y el retorno del foco. `node --test tests/contact-form.e2e.test.cjs` verifica la revocación desde el formulario, el texto localizado y el diálogo en los ocho formularios públicos, y el contacto con red simulada.
 - La información completa del responsable y la configuración externa siguen pendientes de validación.

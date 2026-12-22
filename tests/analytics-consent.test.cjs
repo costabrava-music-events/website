@@ -31,47 +31,63 @@ function runWithPreference(preference, search = "", referrer = "") {
 
 function renderConsent(language, preference = null) {
   const bodyChildren = [];
-  const control = {
-    dataset: { choice: "denied" },
-    addEventListener() {},
-    focus() {},
-  };
   const checkbox = { checked: false };
   const elements = [];
+  let insertedPreferences;
+  const handlersFor = (element) => {
+    const handlers = {};
+    element.addEventListener = (name, handler) => { handlers[name] = handler; };
+    element.click = () => handlers.click?.({ currentTarget: element });
+    element.focus = () => { element.focused = true; };
+    element.handlers = handlers;
+    return element;
+  };
+  const choiceControls = ["granted", "denied"].map((choice) => handlersFor({ dataset: { choice } }));
+  const configure = handlersFor({ dataset: {} });
+  const save = handlersFor({ dataset: {} });
+  const cancel = handlersFor({ dataset: {} });
+  const privacyNote = { parentNode: { insertBefore: (element) => { insertedPreferences = element; } }, nextSibling: null };
   const document = {
     documentElement: { lang: "es" },
     cookie: "",
     referrer: "",
     head: { appendChild() {} },
+    addEventListener() {},
     body: { appendChild: (element) => bodyChildren.push(element) },
     createElement(tagName) {
-      const element = {
+      const element = handlersFor({
         tagName,
         attributes: {},
         hidden: false,
         setAttribute(name, value) { this.attributes[name] = value; },
-        addEventListener() {},
+        appendChild(child) { this.child = child; child.parentNode = this; },
         querySelector(selector) {
-          return selector === "[data-analytics-option]" ? checkbox : control;
+          if (selector === "[data-analytics-option]") return checkbox;
+          if (selector === "[data-configure]") return configure;
+          if (selector === "[data-save]") return save;
+          if (selector === "[data-cancel]") return cancel;
+          return null;
         },
-        querySelectorAll() { return [control, control]; },
-        showModal() {},
-        close() {},
-        focus() {},
-      };
+        querySelectorAll(selector) { return selector === "[data-choice]" ? choiceControls : []; },
+        showModal() { this.open = true; },
+        close() { this.open = false; this.handlers.close?.(); },
+      });
       elements.push(element);
       return element;
     },
-    querySelector() { return null; },
+    querySelectorAll(selector) { return selector === '[data-i18n="form_privacy"]' ? [privacyNote] : []; },
   };
   const window = {
     location: { hostname: "costabravamusicevents.com", origin: "https://costabravamusicevents.com", pathname: `/${language}/contact.html`, search: "" },
     localStorage: { getItem: () => preference },
     sessionStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
     addEventListener() {},
+    CBME_CONTACT_COPY: {
+      [language]: { form_analytics_preferences: `${language} preferences` },
+    },
   };
   vm.runInNewContext(source, { window, document, URL, URLSearchParams, Date });
-  return { bodyChildren, elements };
+  return { bodyChildren, elements, insertedPreferences, checkbox, cancel };
 }
 
 test("does not load analytics or read attribution before consent", () => {
@@ -124,7 +140,7 @@ test("sanitizes referrers and omits link text and URLs from contact events", () 
   }
 });
 
-test("renders localized consent choices without a persistent footer control", () => {
+test("renders localized consent choices and a persistent form settings control", () => {
   const expected = {
     fr: [
       "Préférences d’analyse",
@@ -161,4 +177,21 @@ test("renders localized consent choices without a persistent footer control", ()
     assert.equal(savedChoice.bodyChildren.length, 2);
     assert.equal(savedChoice.bodyChildren[0].hidden, true);
   }
+});
+
+test("opens the preferences dialog from the form and restores focus after closing", () => {
+  const { insertedPreferences, bodyChildren, checkbox, cancel } = renderConsent("fr", "granted");
+  const trigger = insertedPreferences.child;
+  const dialog = bodyChildren[1];
+
+  assert.equal(trigger.textContent, "fr preferences");
+  assert.equal(trigger.type, "button");
+  assert.equal(trigger.attributes["aria-haspopup"], "dialog");
+  assert.equal(trigger.attributes["aria-controls"], "cbme-analytics-preferences-dialog");
+  trigger.click();
+  assert.equal(dialog.open, true);
+  assert.equal(checkbox.checked, true);
+  cancel.click();
+  assert.equal(dialog.open, false);
+  assert.equal(trigger.focused, true);
 });
