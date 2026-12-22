@@ -79,26 +79,31 @@ body.cbme-lock {
   font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Keep the first view focused on the promise and contact actions. */
+/* Give the brand mark space, then keep the promise and actions in clear hierarchy. */
 .cbme-hero-logo-wrap {
-  margin: 2.5rem 0 -1.25rem;
+  margin: 1.5rem 0 -2rem;
 }
 
 .cbme-hero-logo {
-  height: 6rem;
+  height: clamp(9rem, calc(5rem + 16vw), 18rem);
+  opacity: 1;
+  filter: drop-shadow(0 0.5rem 1.625rem rgba(0, 0, 0, 0.3));
 }
 
 .cbme-hero-title {
-  margin-top: 0.25rem;
-  font-size: clamp(2rem, 4vw, 3.75rem);
+  max-width: 25ch;
+  margin: 0.375rem auto 0;
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
   line-height: 1.05;
 }
 
 .cbme-hero-subtitle {
-  max-width: 48rem;
+  max-width: 50ch;
   margin: 0.5rem auto 0;
-  font-size: 1.125rem;
-  line-height: 1.35;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.4;
 }
 
 .cbme-hero-proof {
@@ -112,8 +117,12 @@ body.cbme-lock {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: 0.75rem;
+  margin: 0.875rem auto 0;
+}
+
+.cbme-hero-actions > a {
+  min-height: 3rem;
 }
 
 .cbme-home-details {
@@ -215,22 +224,17 @@ body.cbme-lock {
 
 @media (min-width: 640px) {
   .cbme-hero-logo-wrap {
-    margin-bottom: -2.25rem;
-    margin-top: 1.5rem;
-  }
-
-  .cbme-hero-logo {
-    height: 12rem;
+    margin-bottom: -2.5rem;
+    margin-top: 1.75rem;
   }
 
   .cbme-hero-subtitle {
     margin-top: 0.75rem;
-    font-size: 1.5rem;
   }
 
   .cbme-hero-proof {
     margin-top: 0.75rem;
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 
   .cbme-hero-actions {
@@ -264,12 +268,12 @@ body.cbme-lock {
 }
 
 @media (min-width: 1024px) {
-  .cbme-hero-logo {
-    height: 14rem;
+  .cbme-hero-logo-wrap {
+    margin-bottom: -3rem;
   }
 
   .cbme-hero-subtitle {
-    font-size: 1.875rem;
+    font-size: 1.25rem;
   }
 
   .cbme-home-details-grid {
