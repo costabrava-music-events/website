@@ -394,6 +394,9 @@
       .cbme-consent-actions { display:flex; flex-wrap:wrap; gap:8px; }
       .cbme-consent button { cursor:pointer; padding:10px 14px; border:1px solid #52677e; background:#fff; color:#10243a; border-radius:7px; font:inherit; font-weight:600; }
       .cbme-consent button:focus-visible { outline:3px solid #2376c5; outline-offset:2px; }
+      .cbme-form-analytics-preferences { margin-top:6px; }
+      .cbme-form-preferences-trigger { padding:0; border:0; background:transparent; color:inherit; cursor:pointer; font:inherit; font-weight:600; text-align:left; text-decoration:underline; text-underline-offset:0.15em; }
+      .cbme-form-preferences-trigger:focus-visible { border-radius:2px; outline:2px solid currentColor; outline-offset:3px; }
       .cbme-consent-dialog { max-width:min(480px,calc(100% - 24px)); border:1px solid #aebaca; border-radius:14px; padding:22px; }
       .cbme-consent-dialog::backdrop { background:#0008; }
       .cbme-consent-dialog label { display:flex; align-items:center; gap:8px; margin:0 0 16px; }
@@ -401,6 +404,7 @@
     `;
     document.head.appendChild(style);
 
+    const dialogId = "cbme-analytics-preferences-dialog";
     const banner = document.createElement("section");
     banner.className = "cbme-consent cbme-consent-banner";
     banner.setAttribute("aria-label", t.title);
@@ -411,9 +415,11 @@
         <button type="button" data-configure>${t.configure}</button>
       </div>`;
     const dialog = document.createElement("dialog");
+    dialog.id = dialogId;
     dialog.className = "cbme-consent cbme-consent-dialog";
     dialog.setAttribute("aria-labelledby", "cbme-consent-title");
-    dialog.innerHTML = `<h2 id="cbme-consent-title">${t.title}</h2><p>${t.description}</p>
+    dialog.setAttribute("aria-describedby", "cbme-consent-dialog-description");
+    dialog.innerHTML = `<h2 id="cbme-consent-title">${t.title}</h2><p id="cbme-consent-dialog-description">${t.description}</p>
       <label><input type="checkbox" data-analytics-option> ${t.option}</label>
       <div class="cbme-consent-actions"><button type="button" data-save>${t.save}</button>
       <button type="button" data-cancel>${t.cancel}</button></div>`;
@@ -432,10 +438,31 @@
       if (value === "denied") clearAnalyticsStorage();
       render();
     };
-    const open = () => {
+    let dialogOpener = null;
+    const open = (event) => {
+      dialogOpener = event?.currentTarget || document.activeElement;
       dialog.querySelector("[data-analytics-option]").checked = choice === "granted";
       dialog.showModal();
     };
+    dialog.addEventListener("close", () => {
+      const opener = dialogOpener;
+      dialogOpener = null;
+      opener?.focus?.();
+    });
+    document.querySelectorAll('[data-i18n="form_privacy"]').forEach((note) => {
+      if (!note.parentNode) return;
+      const wrapper = document.createElement("div");
+      wrapper.className = "cbme-form-analytics-preferences";
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "cbme-form-preferences-trigger";
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-controls", dialogId);
+      trigger.textContent = window.CBME_CONTACT_COPY?.[pageLocale]?.form_analytics_preferences || t.configure;
+      trigger.addEventListener("click", open);
+      wrapper.appendChild(trigger);
+      note.parentNode.insertBefore(wrapper, note.nextSibling);
+    });
     banner.querySelectorAll("[data-choice]").forEach((button) => {
       button.addEventListener("click", () => choose(button.dataset.choice));
     });

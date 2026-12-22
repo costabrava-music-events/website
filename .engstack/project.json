@@ -2,7 +2,7 @@
   "version": 1,
   "checks": [
     {
-      "name": "Analytics consent behavior",
+      "name": "Analytics consent choices and form preferences",
       "argv": ["node", "--test", "tests/analytics-consent.test.cjs"],
       "kind": "test",
       "required": true,
@@ -26,7 +26,7 @@
       "cwd": "."
     },
     {
-      "name": "Analytics consent and contact browser flow",
+      "name": "Analytics consent, form preferences and contact browser flow",
       "argv": ["node", "--test", "tests/contact-form.e2e.test.cjs"],
       "kind": "test",
       "required": true,
