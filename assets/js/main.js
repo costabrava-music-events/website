@@ -243,7 +243,7 @@ window.cbmeApp = function cbmeApp() {
       meta_og_description: "DJ, música en vivo, sonido e iluminación para bodas y eventos privados en Costa Brava y Girona. Producción técnica y musical a medida.",
       skip_to_content: "Saltar al contenido",
       hero_title: "Tu boda o evento, recordado por su música.",
-      hero_subtitle: "Un solo equipo lo coordina todo, de la primera reunión a la última canción.",
+      hero_subtitle: "Un equipo coordina música, sonido e iluminación de principio a fin.",
       hero_proof: "Más de 20 años de experiencia y más de 120 clientes.",
       hero_intro:
         'Para bodas y celebraciones en la Costa Brava, Girona y Cataluña, reunimos DJs, música en directo, sonido, iluminación y coordinación en un solo equipo. Diseñamos una propuesta a medida de tu espacio, tus invitados y la energía que quieres crear.',
@@ -253,6 +253,7 @@ window.cbmeApp = function cbmeApp() {
       hero_bullet_3: "Sonido profesional, claro y proporcionado al espacio",
       hero_bullet_4: "Iluminación para dar carácter a cada zona y elevar la fiesta",
       hero_bullet_5: "Coordinación técnica para que el día avance sin imprevistos",
+      hero_bullet_6: "Una propuesta a medida para tu espacio y tus invitados.",
       hero_outro:
         "Desde la ceremonia hasta la última canción, cuidamos el ritmo del día para que tú solo tengas que disfrutarlo.",
       hero_signature: "Tú imaginas cómo quieres que se sienta. Nosotros lo hacemos realidad.",
@@ -331,7 +332,7 @@ window.cbmeApp = function cbmeApp() {
       meta_og_description: "DJ, música en directe, so i il·luminació per a casaments i esdeveniments privats a Costa Brava i Girona.",
       skip_to_content: "Vés al contingut",
       hero_title: "El teu casament o esdeveniment, recordat per la música.",
-      hero_subtitle: "Un sol equip ho coordina tot, de la primera reunió a l'última cançó.",
+      hero_subtitle: "Un equip coordina la música, el so i la il·luminació de principi a fi.",
       hero_proof: "Més de 20 anys d'experiència i més de 120 clients.",
       hero_intro:
         "Per a casaments i celebracions a la Costa Brava, Girona i Catalunya, reunim DJs, música en directe, so, il·luminació i coordinació en un sol equip. Dissenyem una proposta a mida del teu espai, els teus convidats i l'energia que vols crear.",
@@ -341,6 +342,7 @@ window.cbmeApp = function cbmeApp() {
       hero_bullet_3: "So professional, clar i proporcionat a l'espai",
       hero_bullet_4: "Il·luminació per donar caràcter a cada zona i fer créixer la festa",
       hero_bullet_5: "Coordinació tècnica perquè el dia avanci sense imprevistos",
+      hero_bullet_6: "Una proposta a mida per al teu espai i els teus convidats.",
       hero_outro: "Des de la cerimònia fins a l'última cançó, cuidem el ritme del dia perquè tu només t'hagis de dedicar a gaudir-lo.",
       hero_signature: "Tu imagines com vols que se senti. Nosaltres ho fem realitat.",
       hero_cta_primary: "Demanar la meva proposta",
@@ -412,7 +414,7 @@ window.cbmeApp = function cbmeApp() {
       meta_og_description: "DJ, live music, sound and lighting for weddings and private events in Costa Brava and Girona. Tailored technical production.",
       skip_to_content: "Skip to content",
       hero_title: "Your destination wedding, remembered for the music.",
-      hero_subtitle: "One local team coordinates it all, from the first briefing to the final song.",
+      hero_subtitle: "One team coordinates music, sound and lighting from start to finish.",
       hero_proof: "Over 20 years of experience and more than 120 clients.",
       hero_intro:
         'For couples planning from abroad, we bring together DJs, live music, sound, lighting and on-the-day coordination for destination weddings and private events across the Costa Brava and Catalonia. One local team, one clear point of contact, and a celebration that feels like yours.',
@@ -422,6 +424,7 @@ window.cbmeApp = function cbmeApp() {
       hero_bullet_3: "Clear, well-sized sound for your venue",
       hero_bullet_4: "Lighting that gives every space its own atmosphere",
       hero_bullet_5: "Technical coordination so the day runs smoothly",
+      hero_bullet_6: "A proposal tailored to your venue and guests.",
       hero_outro:
         "From the ceremony to the final song, we look after the flow of the day so you can enjoy it.",
       hero_signature: "You set the feeling. We bring it to life.",

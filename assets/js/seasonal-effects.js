@@ -8,6 +8,27 @@
     ? new URL("../img/cbme-christmas-logo.png", seasonalScript.src).href
     : "/assets/img/cbme-christmas-logo.png";
 
+  const restorePictureSources = (logo) => {
+    logo.closest("picture")?.querySelectorAll("source[data-cbme-original-srcset]").forEach((source) => {
+      source.setAttribute("srcset", source.dataset.cbmeOriginalSrcset);
+      if (source.dataset.cbmeOriginalTypePresent === "true") {
+        source.setAttribute("type", source.dataset.cbmeOriginalType || "");
+      } else {
+        source.removeAttribute("type");
+      }
+      if (source.dataset.cbmeOriginalMediaPresent === "true") {
+        source.setAttribute("media", source.dataset.cbmeOriginalMedia || "");
+      } else {
+        source.removeAttribute("media");
+      }
+      delete source.dataset.cbmeOriginalSrcset;
+      delete source.dataset.cbmeOriginalTypePresent;
+      delete source.dataset.cbmeOriginalType;
+      delete source.dataset.cbmeOriginalMediaPresent;
+      delete source.dataset.cbmeOriginalMedia;
+    });
+  };
+
   try {
     const today = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Europe/Madrid",
@@ -30,7 +51,21 @@
         if (!originalSrc || logo.dataset.cbmeOriginalSrc) return;
 
         logo.dataset.cbmeOriginalSrc = originalSrc;
+        logo.closest("picture")?.querySelectorAll("source[srcset]").forEach((source) => {
+          source.dataset.cbmeOriginalSrcset = source.getAttribute("srcset") || "";
+          source.dataset.cbmeOriginalTypePresent = String(source.hasAttribute("type"));
+          source.dataset.cbmeOriginalMediaPresent = String(source.hasAttribute("media"));
+          if (source.hasAttribute("type")) {
+            source.dataset.cbmeOriginalType = source.getAttribute("type") || "";
+          }
+          if (source.hasAttribute("media")) {
+            source.dataset.cbmeOriginalMedia = source.getAttribute("media") || "";
+          }
+          source.setAttribute("type", "image/png");
+          source.setAttribute("srcset", HOLIDAY_LOGO_SRC);
+        });
         logo.addEventListener("error", () => {
+          restorePictureSources(logo);
           logo.setAttribute("src", originalSrc);
           delete logo.dataset.cbmeOriginalSrc;
         }, { once: true });
@@ -64,6 +99,7 @@
       window.setTimeout(() => {
         root.classList.remove("cbme-seasonal-active");
         document.querySelector(".cbme-snowfall")?.remove();
+        document.querySelectorAll("img[data-cbme-original-src]").forEach(restorePictureSources);
         document.querySelectorAll("[data-cbme-original-src]").forEach((logo) => {
           logo.setAttribute("src", logo.dataset.cbmeOriginalSrc);
           delete logo.dataset.cbmeOriginalSrc;

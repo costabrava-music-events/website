@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800">
+  <rect width="1800" height="1800" fill="#091422"/>
+  <svg x="0" y="300" width="1800" height="1200" viewBox="0 0 2400 1600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14243a"/><stop offset=".52" stop-color="#091422"/><stop offset="1" stop-color="#070c14"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1d2b40"/><stop offset="1" stop-color="#101a29"/></linearGradient>
+    <linearGradient id="photo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#070c18" stop-opacity=".48"/><stop offset="1" stop-color="#080b15" stop-opacity=".94"/></linearGradient>
+    <linearGradient id="button" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff"/><stop offset="1" stop-color="#e6f4f4"/></linearGradient>
+    <pattern id="heroPhoto" width="460" height="500" patternUnits="userSpaceOnUse"><image href="../../../assets/img/emarodeejay-pioneer-hero-900.jpg" width="460" height="500" preserveAspectRatio="xMidYMid slice"/></pattern>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="15" flood-color="#000" flood-opacity=".25"/></filter>
+    <clipPath id="desk1"><rect x="65" y="360" width="460" height="480" rx="17"/></clipPath>
+    <clipPath id="desk2"><rect x="855" y="360" width="460" height="480" rx="17"/></clipPath>
+    <clipPath id="desk3"><rect x="1645" y="360" width="460" height="480" rx="17"/></clipPath>
+    <clipPath id="mob1"><rect x="545" y="360" width="210" height="480" rx="22"/></clipPath>
+    <clipPath id="mob2"><rect x="1335" y="360" width="210" height="480" rx="22"/></clipPath>
+    <clipPath id="mob3"><rect x="2125" y="360" width="210" height="480" rx="22"/></clipPath>
+  </defs>
+  <rect width="2400" height="1600" fill="url(#bg)"/>
+  <text x="1200" y="54" text-anchor="middle" fill="#77d6e0" font-family="Avenir Next, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4">REVISIÓN DEL TICKET #146 · UI/UX Y MARKETING</text>
+  <text x="1200" y="125" text-anchor="middle" fill="#f8fafc" font-family="Avenir Next, Arial, sans-serif" font-size="51" font-weight="750">Tres formas de ordenar el primer pantallazo</text>
+  <text x="1200" y="169" text-anchor="middle" fill="#b4c1d1" font-family="Avenir Next, Arial, sans-serif" font-size="22">Mismo servicio y la misma promesa; cambia el orden en que se entiende y se recorre.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="42" y="205" width="740" height="1340" rx="26" fill="url(#card)" stroke="#43556d" stroke-opacity=".68"/>
+    <rect x="830" y="205" width="740" height="1340" rx="26" fill="url(#card)" stroke="#43556d" stroke-opacity=".68"/>
+    <rect x="1618" y="205" width="740" height="1340" rx="26" fill="url(#card)" stroke="#43556d" stroke-opacity=".68"/>
+  </g>
+
+  <g font-family="Avenir Next, Arial, sans-serif">
+    <circle cx="82" cy="260" r="19" fill="#d9e8ef"/><text x="82" y="267" text-anchor="middle" fill="#102033" font-size="16" font-weight="800">1</text>
+    <text x="116" y="258" fill="#f8fafc" font-size="26" font-weight="750">El mensaje primero</text>
+    <text x="116" y="286" fill="#7ed5df" font-size="13" font-weight="700" letter-spacing="1.3">RECOMENDACIÓN PRELIMINAR · MENOS RIESGO</text>
+    <circle cx="870" cy="260" r="19" fill="#d9e8ef"/><text x="870" y="267" text-anchor="middle" fill="#102033" font-size="16" font-weight="800">2</text>
+    <text x="904" y="258" fill="#f8fafc" font-size="26" font-weight="750">Servicios de un vistazo</text>
+    <text x="904" y="286" fill="#7ed5df" font-size="13" font-weight="700" letter-spacing="1.3">MÁS INFORMACIÓN · EN BLOQUES</text>
+    <circle cx="1658" cy="260" r="19" fill="#d9e8ef"/><text x="1658" y="267" text-anchor="middle" fill="#102033" font-size="16" font-weight="800">3</text>
+    <text x="1692" y="258" fill="#f8fafc" font-size="26" font-weight="750">Entrar por tipo de evento</text>
+    <text x="1692" y="286" fill="#7ed5df" font-size="13" font-weight="700" letter-spacing="1.3">MÁS ORIENTACIÓN · MÁS ELECCIÓN</text>
+  </g>
+  <g fill="#aab9cb" font-family="Avenir Next, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4">
+    <text x="74" y="343">ESCRITORIO</text><text x="556" y="343">MÓVIL</text>
+    <text x="864" y="343">ESCRITORIO</text><text x="1346" y="343">MÓVIL</text>
+    <text x="1654" y="343">ESCRITORIO</text><text x="2136" y="343">MÓVIL</text>
+  </g>
+
+  <!-- Proposal 1 desktop -->
+  <g clip-path="url(#desk1)" font-family="Avenir Next, Arial, sans-serif">
+    <rect x="65" y="360" width="460" height="480" fill="url(#heroPhoto)"/><rect x="65" y="360" width="460" height="480" fill="url(#photo)"/>
+    <text x="96" y="400" fill="#bdebf0" font-size="11" font-weight="700" letter-spacing="1.7">COSTA BRAVA MUSIC EVENTS</text>
+    <text x="96" y="458" fill="#fff" font-size="31" font-weight="800">Tu boda o evento,</text><text x="96" y="496" fill="#fff" font-size="31" font-weight="800">recordado por su música.</text>
+    <text x="96" y="538" fill="#f2f5f8" font-size="17" font-weight="600">Un solo equipo, de la primera reunión</text><text x="96" y="561" fill="#f2f5f8" font-size="17" font-weight="600">a la última canción.</text>
+    <rect x="96" y="585" width="285" height="33" rx="16" fill="#111c2c" fill-opacity=".82" stroke="#c6d8e6" stroke-opacity=".3"/>
+    <text x="111" y="606" fill="#e9f1f7" font-size="12" font-weight="650">20+ años · 120+ clientes*</text>
+    <rect x="96" y="638" width="184" height="48" rx="14" fill="url(#button)"/><text x="188" y="668" text-anchor="middle" fill="#101827" font-size="15" font-weight="800">Pedir propuesta</text>
+    <text x="96" y="711" fill="#fff" font-size="13" font-weight="650">WhatsApp</text><text x="96" y="765" fill="#a9b5c3" font-size="12">El detalle de servicios pasa al bloque siguiente ↓</text>
+    <rect x="65" y="790" width="460" height="50" fill="#f7fafc" fill-opacity=".96"/>
+    <text x="295" y="811" text-anchor="middle" fill="#132236" font-size="10" font-weight="800">DJ · DIRECTO · SONIDO · ILUMINACIÓN · COORDINACIÓN</text><text x="295" y="828" text-anchor="middle" fill="#516273" font-size="9">Toda la información se conserva justo debajo del hero</text>
+  </g>
+  <!-- Proposal 1 mobile -->
+  <g clip-path="url(#mob1)" font-family="Avenir Next, Arial, sans-serif">
+    <rect x="545" y="360" width="210" height="480" fill="url(#heroPhoto)"/><rect x="545" y="360" width="210" height="480" fill="url(#photo)"/>
+    <text x="562" y="393" fill="#bdebf0" font-size="7.5" font-weight="700" letter-spacing=".7">COSTA BRAVA MUSIC EVENTS</text>
+    <text x="562" y="445" fill="#fff" font-size="20" font-weight="800">Tu boda o</text><text x="562" y="470" fill="#fff" font-size="20" font-weight="800">evento, recordado</text><text x="562" y="495" fill="#fff" font-size="20" font-weight="800">por su música.</text>
+    <text x="562" y="528" fill="#f2f5f8" font-size="11" font-weight="600">Un solo equipo, de la primera</text><text x="562" y="544" fill="#f2f5f8" font-size="11" font-weight="600">reunión a la última canción.</text>
+    <rect x="562" y="560" width="150" height="26" rx="13" fill="#111c2c" fill-opacity=".85"/><text x="575" y="577" fill="#e9f1f7" font-size="9" font-weight="650">20+ años · 120+ clientes*</text>
+    <rect x="562" y="600" width="150" height="40" rx="12" fill="#fff"/><text x="637" y="625" text-anchor="middle" fill="#101827" font-size="11" font-weight="800">Pedir propuesta</text>
+    <text x="562" y="664" fill="#fff" font-size="10" font-weight="650">WhatsApp</text>
+    <rect x="545" y="755" width="210" height="85" fill="#f7fafc"/><text x="562" y="779" fill="#132236" font-size="10" font-weight="800">Qué coordinamos</text><text x="562" y="800" fill="#516273" font-size="9">DJ · Directo · Sonido · Luz</text><text x="562" y="817" fill="#516273" font-size="9">Coordinación técnica</text>
+  </g>
+
+  <!-- Proposal 2 desktop -->
+  <g clip-path="url(#desk2)" font-family="Avenir Next, Arial, sans-serif">
+    <rect x="855" y="360" width="460" height="480" fill="url(#heroPhoto)"/><rect x="855" y="360" width="460" height="480" fill="#08101d" fill-opacity=".58"/>
+    <text x="884" y="400" fill="#bdebf0" font-size="11" font-weight="700" letter-spacing="1.7">COSTA BRAVA MUSIC EVENTS</text>
+    <text x="884" y="458" fill="#fff" font-size="27" font-weight="800">Un solo equipo</text><text x="884" y="491" fill="#fff" font-size="27" font-weight="800">para tu evento.</text>
+    <text x="884" y="524" fill="#f2f5f8" font-size="12" font-weight="600">Música y producción a medida.</text>
+    <text x="884" y="555" fill="#e9f1f7" font-size="12" font-weight="650">20+ años · 120+ clientes*</text>
+    <rect x="884" y="575" width="174" height="45" rx="13" fill="#fff"/><text x="971" y="603" text-anchor="middle" fill="#101827" font-size="14" font-weight="800">Pedir propuesta</text>
+    <text x="884" y="655" fill="#fff" font-size="11" font-weight="650">WhatsApp</text>
+    <rect x="1110" y="418" width="178" height="46" rx="13" fill="#102034" fill-opacity=".92" stroke="#a8dfe4" stroke-opacity=".55"/><text x="1127" y="447" fill="#fff" font-size="13" font-weight="750">DJ y selección musical</text>
+    <rect x="1110" y="475" width="178" height="46" rx="13" fill="#102034" fill-opacity=".92" stroke="#a8dfe4" stroke-opacity=".55"/><text x="1127" y="504" fill="#fff" font-size="13" font-weight="750">Música en directo</text>
+    <rect x="1110" y="532" width="178" height="46" rx="13" fill="#102034" fill-opacity=".92" stroke="#a8dfe4" stroke-opacity=".55"/><text x="1127" y="561" fill="#fff" font-size="13" font-weight="750">Sonido e iluminación</text>
+    <rect x="1110" y="589" width="178" height="46" rx="13" fill="#102034" fill-opacity=".92" stroke="#a8dfe4" stroke-opacity=".55"/><text x="1127" y="618" fill="#fff" font-size="13" font-weight="750">Coordinación técnica</text>
+    <text x="884" y="753" fill="#c1ccd9" font-size="11">Cuatro grupos fáciles de escanear; el desarrollo completo sigue abajo.</text>
+    <rect x="855" y="790" width="460" height="50" fill="#f7fafc" fill-opacity=".96"/><text x="1085" y="819" text-anchor="middle" fill="#132236" font-size="11" font-weight="800">Cada servicio abre su detalle en el siguiente bloque</text>
+  </g>
+  <!-- Proposal 2 mobile -->
+  <g clip-path="url(#mob2)" font-family="Avenir Next, Arial, sans-serif">
+    <rect x="1335" y="360" width="210" height="480" fill="url(#heroPhoto)"/><rect x="1335" y="360" width="210" height="480" fill="#08101d" fill-opacity=".6"/>
+    <text x="1352" y="393" fill="#bdebf0" font-size="7.5" font-weight="700" letter-spacing=".7">COSTA BRAVA MUSIC EVENTS</text>
+    <text x="1352" y="442" fill="#fff" font-size="19" font-weight="800">Tu evento, en</text><text x="1352" y="466" fill="#fff" font-size="19" font-weight="800">manos de un</text><text x="1352" y="490" fill="#fff" font-size="19" font-weight="800">solo equipo.</text>
+    <text x="1352" y="519" fill="#f2f5f8" font-size="10.5" font-weight="600">Música y producción a medida</text><text x="1352" y="535" fill="#f2f5f8" font-size="10.5" font-weight="600">en Costa Brava y Girona.</text>
+    <rect x="1352" y="550" width="154" height="25" rx="12" fill="#111c2c" fill-opacity=".88"/><text x="1363" y="567" fill="#e9f1f7" font-size="8.5" font-weight="650">20+ años · 120+ clientes*</text>
+    <rect x="1352" y="587" width="150" height="38" rx="11" fill="#fff"/><text x="1427" y="611" text-anchor="middle" fill="#101827" font-size="10.5" font-weight="800">Pedir propuesta</text>
+    <rect x="1352" y="646" width="176" height="34" rx="10" fill="#102034" fill-opacity=".94" stroke="#a8dfe4" stroke-opacity=".55"/><text x="1364" y="668" fill="#fff" font-size="10" font-weight="700">DJ y selección musical</text>
+    <rect x="1352" y="688" width="176" height="34" rx="10" fill="#102034" fill-opacity=".94" stroke="#a8dfe4" stroke-opacity=".55"/><text x="1364" y="710" fill="#fff" font-size="10" font-weight="700">Música en directo</text>
+    <rect x="1352" y="730" width="176" height="34" rx="10" fill="#102034" fill-opacity=".94" stroke="#a8dfe4" stroke-opacity=".55"/><text x="1364" y="752" fill="#fff" font-size="10" font-weight="700">Sonido · luz · coordinación</text>
+    <text x="1352" y="797" fill="#fff" font-size="9.5" font-weight="650">WhatsApp</text>
+  </g>
+
+  <!-- Proposal 3 desktop -->
+  <g clip-path="url(#desk3)" font-family="Avenir Next, Arial, sans-serif">
+    <rect x="1645" y="360" width="460" height="480" fill="url(#heroPhoto)"/><rect x="1645" y="360" width="460" height="480" fill="url(#photo)"/>
+    <text x="1674" y="400" fill="#bdebf0" font-size="11" font-weight="700" letter-spacing="1.7">COSTA BRAVA MUSIC EVENTS</text>
+    <text x="1674" y="455" fill="#fff" font-size="29" font-weight="800">Un solo equipo para</text><text x="1674" y="490" fill="#fff" font-size="29" font-weight="800">tu próxima celebración.</text>
+    <text x="1674" y="525" fill="#f2f5f8" font-size="15" font-weight="600">¿Qué tipo de evento preparas?</text>
+    <rect x="1674" y="551" width="189" height="106" rx="16" fill="#f7fafc"/><text x="1690" y="582" fill="#122137" font-size="11" font-weight="800" letter-spacing="1">BODAS</text><text x="1690" y="610" fill="#122137" font-size="16" font-weight="800">Un día a vuestra</text><text x="1690" y="631" fill="#122137" font-size="16" font-weight="800">manera →</text>
+    <rect x="1874" y="551" width="202" height="106" rx="16" fill="#14243a" fill-opacity=".96" stroke="#b6c8d9" stroke-opacity=".55"/><text x="1890" y="582" fill="#c7edf0" font-size="11" font-weight="800" letter-spacing="1">EVENTOS</text><text x="1890" y="610" fill="#fff" font-size="16" font-weight="800">Privados y de</text><text x="1890" y="631" fill="#fff" font-size="16" font-weight="800">empresa →</text>
+    <rect x="1674" y="676" width="190" height="44" rx="13" fill="#fff"/><text x="1769" y="704" text-anchor="middle" fill="#101827" font-size="13" font-weight="800">Pedir propuesta</text>
+    <text x="1882" y="703" fill="#fff" font-size="11" font-weight="650">WhatsApp</text>
+    <text x="1674" y="764" fill="#c1ccd9" font-size="11">El detalle de servicios se mantiene debajo del hero.</text>
+    <rect x="1645" y="790" width="460" height="50" fill="#f7fafc" fill-opacity=".96"/><text x="1875" y="819" text-anchor="middle" fill="#132236" font-size="11" font-weight="800">Dos entradas claras; una propuesta personalizada</text>
+  </g>
+  <!-- Proposal 3 mobile -->
+  <g clip-path="url(#mob3)" font-family="Avenir Next, Arial, sans-serif">
+    <rect x="2125" y="360" width="210" height="480" fill="url(#heroPhoto)"/><rect x="2125" y="360" width="210" height="480" fill="url(#photo)"/>
+    <text x="2142" y="393" fill="#bdebf0" font-size="7.5" font-weight="700" letter-spacing=".7">COSTA BRAVA MUSIC EVENTS</text>
+    <text x="2142" y="442" fill="#fff" font-size="19" font-weight="800">Un solo equipo</text><text x="2142" y="466" fill="#fff" font-size="19" font-weight="800">para tu próxima</text><text x="2142" y="490" fill="#fff" font-size="19" font-weight="800">celebración.</text>
+    <text x="2142" y="521" fill="#f2f5f8" font-size="10.5" font-weight="600">¿Qué tipo de evento preparas?</text>
+    <rect x="2142" y="542" width="176" height="67" rx="13" fill="#f7fafc"/><text x="2155" y="565" fill="#122137" font-size="9" font-weight="800" letter-spacing=".7">BODAS</text><text x="2155" y="590" fill="#122137" font-size="13" font-weight="800">Un día a vuestra manera →</text>
+    <rect x="2142" y="620" width="176" height="67" rx="13" fill="#14243a" fill-opacity=".98" stroke="#b6c8d9" stroke-opacity=".55"/><text x="2155" y="643" fill="#c7edf0" font-size="9" font-weight="800" letter-spacing=".7">EVENTOS</text><text x="2155" y="668" fill="#fff" font-size="12.5" font-weight="800">Privados y de empresa →</text>
+    <rect x="2142" y="703" width="176" height="39" rx="11" fill="#fff"/><text x="2230" y="728" text-anchor="middle" fill="#101827" font-size="10.5" font-weight="800">Pedir propuesta</text><text x="2142" y="770" fill="#fff" font-size="9.5" font-weight="650">WhatsApp</text>
+  </g>
+
+  <g font-family="Avenir Next, Arial, sans-serif">
+    <text x="72" y="901" fill="#fff" font-size="23" font-weight="750">Qué cambia</text>
+    <text x="72" y="944" fill="#7ed5df" font-size="14" font-weight="700">1 · PROMESA → PRUEBA → ACCIÓN</text>
+    <text x="72" y="980" fill="#cad5e1" font-size="15">Mantiene el titular y el diferenciador actuales.</text>
+    <text x="72" y="1008" fill="#cad5e1" font-size="15">Mueve explicación, cinco viñetas y cierre al bloque</text><text x="72" y="1031" fill="#cad5e1" font-size="15">inmediato de servicios; no se pierde contenido.</text>
+    <text x="72" y="1083" fill="#fff" font-size="15" font-weight="700">Ventaja</text><text x="72" y="1109" fill="#aab9cb" font-size="14">Se entiende antes qué hacer y por qué contactar.</text>
+    <text x="72" y="1150" fill="#fff" font-size="15" font-weight="700">A vigilar</text><text x="72" y="1176" fill="#aab9cb" font-size="14">Validar las cifras de años y clientes antes de usarlas.</text>
+
+    <text x="860" y="901" fill="#fff" font-size="23" font-weight="750">Qué cambia</text>
+    <text x="860" y="944" fill="#7ed5df" font-size="14" font-weight="700">2 · PROMESA + CUATRO GRUPOS DE SERVICIO</text>
+    <text x="860" y="980" fill="#cad5e1" font-size="15">Sustituye el párrafo y las cinco viñetas por cuatro</text><text x="860" y="1008" fill="#cad5e1" font-size="15">bloques breves y escaneables; el detalle pasa abajo.</text>
+    <text x="860" y="1083" fill="#fff" font-size="15" font-weight="700">Ventaja</text><text x="860" y="1109" fill="#aab9cb" font-size="14">Explica pronto qué incluye el servicio integral.</text>
+    <text x="860" y="1150" fill="#fff" font-size="15" font-weight="700">A vigilar</text><text x="860" y="1176" fill="#aab9cb" font-size="14">En móvil, la lista puede volver a alargar el primer pantallazo.</text>
+
+    <text x="1648" y="901" fill="#fff" font-size="23" font-weight="750">Qué cambia</text>
+    <text x="1648" y="944" fill="#7ed5df" font-size="14" font-weight="700">3 · PROMESA → TIPO DE EVENTO → ACCIÓN</text>
+    <text x="1648" y="980" fill="#cad5e1" font-size="15">Ofrece dos rutas: bodas y eventos privados/de empresa.</text><text x="1648" y="1008" fill="#cad5e1" font-size="15">Los servicios se explican después, según la ruta.</text>
+    <text x="1648" y="1083" fill="#fff" font-size="15" font-weight="700">Ventaja</text><text x="1648" y="1109" fill="#aab9cb" font-size="14">Ayuda a clientes con necesidades distintas a ubicarse.</text>
+    <text x="1648" y="1150" fill="#fff" font-size="15" font-weight="700">A vigilar</text><text x="1648" y="1176" fill="#aab9cb" font-size="14">Añade una decisión antes de pedir la propuesta.</text>
+  </g>
+
+  <rect x="42" y="1240" width="2316" height="240" rx="20" fill="#0c1726" stroke="#31435a"/>
+  <text x="78" y="1291" fill="#7ed5df" font-family="Avenir Next, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5">LECTURA PRELIMINAR</text>
+  <text x="78" y="1332" fill="#fff" font-family="Avenir Next, Arial, sans-serif" font-size="21" font-weight="750">Empezaría por la 1:</text>
+  <text x="292" y="1332" fill="#cbd6e2" font-family="Avenir Next, Arial, sans-serif" font-size="18">reduce la densidad sin competir con la promesa ni retirar servicios; las propuestas 2 y 3 merecen comparación si la prioridad es explicar amplitud o separar públicos.</text>
+  <text x="78" y="1384" fill="#aebdcd" font-family="Avenir Next, Arial, sans-serif" font-size="16">No hay datos de conversión verificados en esta revisión: el código instrumenta clics de CTA y leads, pero no pude recuperar sus recuentos en GA4.</text>
+  <text x="78" y="1422" fill="#aebdcd" font-family="Avenir Next, Arial, sans-serif" font-size="16">Antes de resaltar «20+ años» y «120+ clientes», confirmar su respaldo. En cualquier opción, adaptar el copy a ES, CA, EN, FR y DE.</text>
+  <text x="78" y="1460" fill="#8294aa" font-family="Avenir Next, Arial, sans-serif" font-size="14">Wireframes de estructura, no diseño final ni implementación. La captura de portada y el detalle completo del contenido actual siguen en el ticket #146.</text>
+  </svg>
+</svg>
