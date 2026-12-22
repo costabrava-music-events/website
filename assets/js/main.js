@@ -253,6 +253,7 @@ window.cbmeApp = function cbmeApp() {
       hero_bullet_3: "Sonido profesional, claro y proporcionado al espacio",
       hero_bullet_4: "Iluminación para dar carácter a cada zona y elevar la fiesta",
       hero_bullet_5: "Coordinación técnica para que el día avance sin imprevistos",
+      hero_bullet_6: "Una propuesta a medida para tu espacio y tus invitados.",
       hero_outro:
         "Desde la ceremonia hasta la última canción, cuidamos el ritmo del día para que tú solo tengas que disfrutarlo.",
       hero_signature: "Tú imaginas cómo quieres que se sienta. Nosotros lo hacemos realidad.",
@@ -341,6 +342,7 @@ window.cbmeApp = function cbmeApp() {
       hero_bullet_3: "So professional, clar i proporcionat a l'espai",
       hero_bullet_4: "Il·luminació per donar caràcter a cada zona i fer créixer la festa",
       hero_bullet_5: "Coordinació tècnica perquè el dia avanci sense imprevistos",
+      hero_bullet_6: "Una proposta a mida per al teu espai i els teus convidats.",
       hero_outro: "Des de la cerimònia fins a l'última cançó, cuidem el ritme del dia perquè tu només t'hagis de dedicar a gaudir-lo.",
       hero_signature: "Tu imagines com vols que se senti. Nosaltres ho fem realitat.",
       hero_cta_primary: "Demanar la meva proposta",
@@ -422,6 +424,7 @@ window.cbmeApp = function cbmeApp() {
       hero_bullet_3: "Clear, well-sized sound for your venue",
       hero_bullet_4: "Lighting that gives every space its own atmosphere",
       hero_bullet_5: "Technical coordination so the day runs smoothly",
+      hero_bullet_6: "A proposal tailored to your venue and guests.",
       hero_outro:
         "From the ceremony to the final song, we look after the flow of the day so you can enjoy it.",
       hero_signature: "You set the feeling. We bring it to life.",

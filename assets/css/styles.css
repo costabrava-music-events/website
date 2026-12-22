@@ -81,11 +81,11 @@ body.cbme-lock {
 
 /* Keep the first view focused on the promise and contact actions. */
 .cbme-hero-logo-wrap {
-  margin: -0.5rem 0 -2rem;
+  margin: 2.5rem 0 -1.25rem;
 }
 
 .cbme-hero-logo {
-  height: 9rem;
+  height: 6rem;
 }
 
 .cbme-hero-title {
@@ -206,12 +206,12 @@ body.cbme-lock {
 
 @media (min-width: 640px) {
   .cbme-hero-logo-wrap {
-    margin-bottom: -3rem;
-    margin-top: -1rem;
+    margin-bottom: -2.25rem;
+    margin-top: 1.5rem;
   }
 
   .cbme-hero-logo {
-    height: 14rem;
+    height: 12rem;
   }
 
   .cbme-hero-subtitle {
@@ -252,7 +252,7 @@ body.cbme-lock {
 
 @media (min-width: 1024px) {
   .cbme-hero-logo {
-    height: 16rem;
+    height: 14rem;
   }
 
   .cbme-hero-subtitle {
