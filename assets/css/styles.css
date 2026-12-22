@@ -174,14 +174,23 @@ body.cbme-lock {
   padding-top: 1.25rem;
   border-top: 1px solid #e2e8f0;
   color: #475569;
-  font-size: 0.875rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.cbme-home-details-closing > p {
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .cbme-home-details-signature {
   margin-top: 0.75rem;
   color: #0f172a;
+  font-size: 1.125rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .dark .cbme-home-details-panel {
@@ -246,7 +255,11 @@ body.cbme-lock {
   .cbme-home-details-closing {
     margin-top: 2rem;
     padding-top: 1.5rem;
-    font-size: 1rem;
+    font-size: 1.125rem;
+  }
+
+  .cbme-home-details-signature {
+    font-size: 1.375rem;
   }
 }
 
