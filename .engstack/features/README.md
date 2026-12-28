@@ -77,3 +77,8 @@
 - Si se rechaza la analítica, se detienen los eventos propios y se eliminan la atribución de sesión y las cookies de GA accesibles. El formulario de contacto sigue enviándose a Formspree.
 - `node --test tests/analytics-consent.test.cjs` comprueba la carga y los estados iniciales. `node --test tests/contact-form.e2e.test.cjs` verifica la elección, la sincronización entre pestañas y el contacto con red simulada.
 - La información completa del responsable y la configuración externa siguen pendientes de validación.
+
+## Responsive homepage branding
+
+- The language selector and Instagram controls share a 44 px height on all five homepages. The hero logo scales consistently for normal and seasonal assets.
+- `node --test tests/header-sizing.e2e.test.cjs` checks mobile and desktop widths, language variants, keyboard focus and the seasonal logo in Chromium.
