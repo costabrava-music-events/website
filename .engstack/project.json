@@ -146,6 +146,38 @@
       "cwd": "."
     },
     {
+      "name": "Private client directory and quote linking",
+      "argv": ["node", "--test", "presupuestos/client-directory.test.mjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Private client directory browser flow",
+      "argv": ["node", "--test", "presupuestos/client-directory.e2e.test.cjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 120,
+      "cwd": "."
+    },
+    {
+      "name": "Private client directory UI syntax",
+      "argv": ["node", "--check", "presupuestos/client-directory-ui.mjs"],
+      "kind": "static",
+      "required": true,
+      "timeout": 30,
+      "cwd": "."
+    },
+    {
+      "name": "Client mail intake and historical quote linking",
+      "argv": ["python3", "-m", "unittest", "discover", "-s", "scripts/client_directory", "-p", "test_*.py"],
+      "kind": "test",
+      "required": true,
+      "timeout": 60,
+      "cwd": "."
+    },
+    {
       "name": "Static contact copy and form structure",
       "argv": ["python3", "scripts/sync_contact_content.py"],
       "kind": "test",

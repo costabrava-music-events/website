@@ -53,6 +53,14 @@
 - La importación es explícita. Una actualización de datos privados vuelve a poner la ficha en revisión y conserva la descripción y el precio para cliente. Los permisos de publicación y las notas privadas no se incorporan al presupuesto.
 - Verificación con `node --test presupuestos/artist-catalog.test.mjs`, `sh scripts/artist_network/verify.sh` y la prueba de historial anterior. Para comprobar las reglas con el emulador local, ejecutar `FIRESTORE_EMULATOR_HOST=127.0.0.1:PUERTO node --test presupuestos/artist-catalog.rules.test.mjs` contra el proyecto de prueba `demo-cbme` con `firestore.rules`.
 
+## Presupuestos: directorio privado de clientes
+
+- El directorio permite buscar y editar fichas, consultar presupuestos vinculados y exportar contactos con autorización de marketing documentada. Se mantiene plegado hasta abrirlo y exige acceso de administrador.
+- Al guardar un presupuesto se busca la identidad por correo o teléfono y se crea la ficha si falta. Los conflictos requieren selección explícita. Los cambios conservan las versiones del presupuesto.
+- La tarea local de Gmail procesa solicitudes de clientes y registra referencias a los mensajes. Los conflictos quedan para revisión. La importación histórica tiene una simulación sin escrituras. Véase [operación del directorio](../../docs/client-directory.md).
+- Verificación automática con `node --test presupuestos/client-directory.test.mjs`, `node --check presupuestos/client-directory-ui.mjs` y `python3 -m unittest discover -s scripts/client_directory -p 'test_*.py'`.
+- Para comprobar las reglas con el emulador local, ejecutar `FIRESTORE_EMULATOR_HOST=127.0.0.1:PUERTO node --test scripts/client_directory/client-directory.rules.test.mjs` contra el proyecto de prueba `demo-cbme` con `firestore.rules`.
+
 ## Carruseles y contenido de contacto
 
 - Los carruseles de artistas, partners y actuaciones tienen flechas accesibles y avanzan en un bucle circular continuo; pulsar una flecha detiene el autoplay de ese carrusel. La galería de vídeos no avanza sola, muestra como máximo tres de sus cuatro vídeos y mantiene las flechas activas para navegar en bucle.

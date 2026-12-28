@@ -130,6 +130,85 @@
         </section>
 
         <section class="panel">
+          <details id="clientDirectory">
+            <summary>Consultar clientes</summary>
+            <div class="client-directory-content">
+              <p>Directorio privado. Vincula una ficha al presupuesto o consulta su historial.</p>
+              <div class="grid">
+                <label>Buscar por nombre, correo, teléfono o etiqueta
+                  <input id="clientDirectorySearch" type="search" />
+                </label>
+                <label>Idioma
+                  <select id="clientDirectoryLanguage">
+                    <option value="">Todos</option><option value="es">Castellano</option>
+                    <option value="ca">Catalán</option><option value="en">Inglés</option><option value="unknown">Sin indicar</option>
+                  </select>
+                </label>
+                <label>Estado comercial
+                  <select id="clientDirectoryStage">
+                    <option value="">Todos</option><option value="inquiry">Consulta recibida</option>
+                    <option value="quoted">Presupuesto enviado</option><option value="customer">Cliente</option><option value="closed">Cerrado</option>
+                  </select>
+                </label>
+                <label>Etiqueta
+                  <select id="clientDirectoryTag"><option value="">Todas</option></select>
+                </label>
+              </div>
+              <label>Ficha
+                <select id="clientDirectorySelect"><option value="">Selecciona un cliente</option></select>
+              </label>
+              <div class="inline-actions">
+                <button class="button secondary" id="clientDirectoryRefresh" type="button">Actualizar</button>
+                <button class="button secondary" id="clientDirectoryNew" type="button">Nueva ficha</button>
+                <button class="button" id="clientDirectoryUse" type="button" disabled>Usar en este presupuesto</button>
+                <button class="button secondary" id="clientDirectoryAddSecondary" type="button" disabled>Añadir como contacto adicional</button>
+              </div>
+              <p>Para añadir contactos adicionales, vincula primero la ficha principal.</p>
+              <form id="clientDirectoryEditor" hidden>
+                <h3 id="clientDirectoryEditorTitle">Ficha del cliente</h3>
+                <div class="grid">
+                  <label>Nombre <input id="directory-name" maxlength="200" /></label>
+                  <label>Correo <input id="directory-email" type="email" maxlength="254" /></label>
+                  <label>Teléfono <input id="directory-phone" type="tel" maxlength="40" /></label>
+                  <label>Idioma
+                    <select id="directory-language"><option value="unknown">Sin indicar</option><option value="es">Castellano</option><option value="ca">Catalán</option><option value="en">Inglés</option></select>
+                  </label>
+                  <label>Estado comercial
+                    <select id="directory-stage"><option value="inquiry">Consulta recibida</option><option value="quoted">Presupuesto enviado</option><option value="customer">Cliente</option><option value="closed">Cerrado</option></select>
+                  </label>
+                  <label>Etiquetas (separadas por comas) <input id="directory-tags" maxlength="731" /></label>
+                </div>
+                <label>Notas internas <textarea id="directory-notes" maxlength="4000"></textarea></label>
+                <fieldset>
+                  <legend>Comunicaciones comerciales por correo</legend>
+                  <p>La autorización se registra por separado del estado comercial.</p>
+                  <label>Estado
+                    <select id="directory-marketingStatus"><option value="unknown">Sin autorización registrada</option><option value="opt_in">Autorizado</option><option value="opt_out">Baja</option></select>
+                  </label>
+                  <label>Referencia de autorización o baja <textarea id="directory-marketingEvidence" maxlength="1000"></textarea></label>
+                  <p id="directoryMarketingHelp" role="status" aria-live="polite"></p>
+                </fieldset>
+                <button class="button secondary" type="submit">Guardar ficha</button>
+                <p id="clientDirectoryLastInteraction"></p>
+                <h4>Presupuestos vinculados</h4>
+                <div id="clientDirectoryHistory" class="client-directory-history"></div>
+              </form>
+              <details id="clientMailReviews">
+                <summary>Consultas de correo pendientes de revisión</summary>
+                <p>Estas consultas requieren revisión manual. Comprueba el mensaje y resuelve el vínculo con la herramienta de operaciones.</p>
+                <button class="button secondary" id="clientMailReviewsRefresh" type="button">Actualizar consultas</button>
+                <p id="clientMailReviewsStatus" role="status" aria-live="polite"></p>
+                <ul id="clientMailReviewsList" class="client-mail-reviews-list"></ul>
+              </details>
+              <div class="inline-actions">
+                <button class="button secondary" id="clientDirectoryExport" type="button" disabled>Exportar contactos autorizados del filtro</button>
+              </div>
+              <p id="clientDirectoryStatus" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel">
           <h2>Dades</h2>
           <div class="grid">
             <label>
@@ -144,7 +223,12 @@
             <label>Data <input id="quoteDate" type="date" /></label>
             <label>Valid fins <input id="validUntil" type="date" /></label>
             <label>Client <input id="clientName" placeholder="Nom del client" /></label>
-            <label>Email client <input id="clientEmail" type="email" placeholder="client@email.com" /></label>
+            <label>Email client <input id="clientEmail" type="email" placeholder="client@email.com" maxlength="254" /></label>
+            <label>Telèfon client <input id="clientPhone" type="tel" maxlength="40" /></label>
+            <div class="client-link-control">
+              <button class="text-button" id="findClient" type="button">Buscar cliente</button>
+              <p id="clientLinkStatus" role="status" aria-live="polite"></p>
+            </div>
             <label>
               Estado
               <select id="status">
@@ -167,6 +251,12 @@
               <span>Ocultar logo y referencias a CBME</span>
               <input id="hideBranding" type="checkbox" />
             </label>
+          </div>
+          <div class="client-linked-contacts">
+            <h3>Otros contactos (internos)</h3>
+            <p>Estos contactos se guardan en la ficha del presupuesto y no aparecen en el PDF.</p>
+            <ul id="quoteClientContacts"></ul>
+            <p id="quoteClientContactsStatus" role="status" aria-live="polite"></p>
           </div>
         </section>
 

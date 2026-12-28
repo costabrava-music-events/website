@@ -53,7 +53,7 @@ service cloud.firestore {
       return data.keys().hasOnly([
         'quoteNumber', 'clientName', 'clientEmail', 'eventName', 'eventDate',
         'status', 'total', 'version', 'payload', 'createdBy', 'createdAt',
-        'updatedAt'
+        'updatedAt', 'clientId', 'clientIds'
       ]);
     }
 
@@ -65,10 +65,36 @@ service cloud.firestore {
       ]);
     }
 
+    function validClientLink(data) {
+      return !('clientId' in data) || data.clientId == '' ||
+        (data.clientId is string && data.clientId.matches('^[a-f0-9]{64}$') &&
+          existsAfter(/databases/$(database)/documents/clientContacts/$(data.clientId)));
+    }
+
+    function existingClient(id) {
+      return validClientId(id) &&
+        existsAfter(/databases/$(database)/documents/clientContacts/$(id));
+    }
+
+    function validClientLinks(data) {
+      return !('clientIds' in data) ||
+        (data.clientIds is list && data.clientIds.size() <= 5 &&
+          data.clientIds.toSet().size() == data.clientIds.size() &&
+          (data.clientIds.size() == 0
+            ? (!('clientId' in data) || data.clientId == '')
+            : ('clientId' in data && validClientId(data.clientId) && data.clientId in data.clientIds)) &&
+          (data.clientIds.size() <= 0 || existingClient(data.clientIds[0])) &&
+          (data.clientIds.size() <= 1 || existingClient(data.clientIds[1])) &&
+          (data.clientIds.size() <= 2 || existingClient(data.clientIds[2])) &&
+          (data.clientIds.size() <= 3 || existingClient(data.clientIds[3])) &&
+          (data.clientIds.size() <= 4 || existingClient(data.clientIds[4])));
+    }
+
     function isValidQuote(data) {
       return hasOnlyQuoteFields(data) && hasRequiredQuoteFields(data) &&
         validText(data.quoteNumber, 100) && validText(data.clientName, 200) &&
-        validText(data.clientEmail, 254) && validText(data.eventName, 300) &&
+        validText(data.clientEmail, 254) && validClientLink(data) && validClientLinks(data) &&
+        validText(data.eventName, 300) &&
         validDate(data.eventDate) && validStatus(data.status) &&
         data.total is number && data.total >= 0 && data.total <= 1000000 &&
         data.version is int && data.version >= 1 && data.version <= 10000 &&
@@ -113,6 +139,114 @@ service cloud.firestore {
         request.resource.data.email == resource.data.email &&
         request.resource.data.revision == resource.data.revision + 1;
       allow delete: if false;
+    }
+
+    // Private client directory. Identity keys are SHA-256 of normalized
+    // "email:" or "phone:" values. Updates to identity keys use a transaction.
+    function validClientId(id) {
+      return id is string && id.matches('^[a-f0-9]{64}$');
+    }
+
+    function nullableTimestamp(value) {
+      return value == null || value is timestamp;
+    }
+
+    function validClientTags(tags) {
+      return tags is list && tags.size() <= 12 &&
+        (tags.size() <= 0 || validText(tags[0], 60)) &&
+        (tags.size() <= 1 || validText(tags[1], 60)) &&
+        (tags.size() <= 2 || validText(tags[2], 60)) &&
+        (tags.size() <= 3 || validText(tags[3], 60)) &&
+        (tags.size() <= 4 || validText(tags[4], 60)) &&
+        (tags.size() <= 5 || validText(tags[5], 60)) &&
+        (tags.size() <= 6 || validText(tags[6], 60)) &&
+        (tags.size() <= 7 || validText(tags[7], 60)) &&
+        (tags.size() <= 8 || validText(tags[8], 60)) &&
+        (tags.size() <= 9 || validText(tags[9], 60)) &&
+        (tags.size() <= 10 || validText(tags[10], 60)) &&
+        (tags.size() <= 11 || validText(tags[11], 60));
+    }
+
+    function validClient(data) {
+      return data.keys().hasOnly([
+        'name', 'email', 'phone', 'language', 'stage', 'tags', 'notes',
+        'source', 'createdAt', 'updatedAt', 'lastInteractionAt',
+        'marketingStatus', 'marketingEvidence', 'marketingUpdatedAt'
+      ]) && data.keys().hasAll([
+        'name', 'email', 'phone', 'language', 'stage', 'tags', 'notes',
+        'source', 'createdAt', 'updatedAt', 'lastInteractionAt',
+        'marketingStatus', 'marketingEvidence', 'marketingUpdatedAt'
+      ]) &&
+        validText(data.name, 200) && validText(data.email, 254) &&
+        (data.email == '' || (data.email == data.email.lower() &&
+          data.email.matches('^[^ @]+@[^ @]+[.][^ @]+$'))) &&
+        validText(data.phone, 40) &&
+        (data.phone == '' || (data.phone.size() >= 6 &&
+          data.phone.matches('^[+]?[0-9]+$'))) &&
+        (data.name != '' || data.email != '' || data.phone != '') &&
+        data.language in ['es', 'ca', 'en', 'unknown'] &&
+        data.stage in ['inquiry', 'quoted', 'customer', 'closed'] &&
+        validClientTags(data.tags) && validText(data.notes, 4000) &&
+        data.source in ['email', 'quote', 'manual', 'import'] &&
+        data.createdAt is timestamp && data.updatedAt == request.time &&
+        nullableTimestamp(data.lastInteractionAt) &&
+        data.marketingStatus in ['unknown', 'opt_in', 'opt_out'] &&
+        (data.marketingStatus != 'opt_in' || data.email != '') &&
+        validText(data.marketingEvidence, 1000) && nullableTimestamp(data.marketingUpdatedAt) &&
+        (data.marketingStatus == 'unknown' ||
+          (data.marketingEvidence.size() > 0 && data.marketingUpdatedAt is timestamp));
+    }
+
+    match /clientContacts/{clientId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validClientId(clientId) && validClient(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        (request.resource.data.marketingStatus == 'unknown' ||
+          request.resource.data.marketingUpdatedAt == request.time);
+      allow update: if isAdmin() && validClient(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.source == resource.data.source &&
+        (request.resource.data.marketingStatus != 'opt_in' ||
+          (request.resource.data.email == resource.data.email &&
+            request.resource.data.marketingStatus == resource.data.marketingStatus &&
+            request.resource.data.marketingEvidence == resource.data.marketingEvidence) ||
+          (request.resource.data.marketingEvidence != resource.data.marketingEvidence &&
+            request.resource.data.marketingUpdatedAt == request.time)) &&
+        (request.resource.data.marketingStatus == 'unknown' ||
+          (request.resource.data.marketingStatus == resource.data.marketingStatus &&
+            request.resource.data.marketingEvidence == resource.data.marketingEvidence) ||
+          request.resource.data.marketingUpdatedAt == request.time);
+      allow delete: if isAdmin();
+
+      match /interactions/{interactionId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && validClientId(interactionId) &&
+          request.resource.data.keys().hasOnly(['kind', 'reference', 'occurredAt']) &&
+          request.resource.data.keys().hasAll(['kind', 'reference', 'occurredAt']) &&
+          request.resource.data.kind in ['email', 'quote', 'manual'] &&
+          validText(request.resource.data.reference, 254) && request.resource.data.reference.size() > 0 &&
+          request.resource.data.occurredAt is timestamp &&
+          existsAfter(/databases/$(database)/documents/clientContacts/$(clientId));
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    match /clientIdentityKeys/{keyId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validClientId(keyId) &&
+        request.resource.data.keys().hasOnly(['clientId']) &&
+        validClientId(request.resource.data.clientId) &&
+        existsAfter(/databases/$(database)/documents/clientContacts/$(request.resource.data.clientId));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Mail processing uses an authorized IAM identity. The editor may read
+    // review results but cannot forge or erase ingestion checkpoints.
+    match /clientMailIntake/{messageKey} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /quotes/{quoteId} {

@@ -1039,3 +1039,52 @@ textarea:focus {
     border-top-color: var(--line);
   }
 }
+
+.client-directory-content,
+#clientDirectoryEditor,
+.client-directory-history {
+  display: grid;
+  gap: 12px;
+}
+.client-directory-content {
+  margin-top: 14px;
+}
+#clientDirectoryEditor[hidden] {
+  display: none;
+}
+.client-directory-content fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+.client-directory-content fieldset label {
+  margin-top: 10px;
+}
+.client-link-control {
+  align-self: end;
+}
+.client-link-control p,
+#clientDirectoryStatus {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.client-mail-reviews-list {
+  display: grid;
+  gap: 8px;
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+.client-linked-contacts {
+  margin-top: 16px;
+}
+.client-linked-contacts ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 22px;
+}
+.client-linked-contacts li {
+  overflow-wrap: anywhere;
+}
+.client-linked-contacts li button {
+  margin-left: 12px;
+}

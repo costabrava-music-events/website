@@ -43,6 +43,16 @@ function makeDomain() {
   return createQuoteDomain(data, { now: () => new Date(fixedDate) });
 }
 
+test("normalizes legacy and multi-contact quote snapshots", () => {
+  const domain = makeDomain();
+  const [a, b] = ["a".repeat(64), "b".repeat(64)];
+  const legacy = domain.normalizeState({ clientId: a });
+  assert.deepEqual(legacy.clientIds, [a]);
+  const reopened = domain.normalizeState(JSON.parse(JSON.stringify({ ...legacy, clientIds: [b, a, b] })));
+  assert.equal(reopened.clientId, a);
+  assert.deepEqual(reopened.clientIds, [a, b]);
+});
+
 test("creates independent default state with local date, terms and template items", () => {
   const domain = makeDomain();
   const first = domain.createInitialState();
