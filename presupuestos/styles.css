@@ -216,7 +216,8 @@ button:disabled {
   margin-top: 14px;
 }
 
-#artistEditor[hidden] {
+#artistEditor[hidden],
+#artistContactEmailLabel[hidden] {
   display: none;
 }
 
