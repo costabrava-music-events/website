@@ -20,6 +20,8 @@
 - Each translated page has a locale-specific canonical URL, reciprocal `hreflang` links, Open Graph locale metadata, a localized language selector and internal links within its locale. New French and German routes use the English page slug.
 - The four issue #141 wedding articles are published and linked from all five blog indexes. Their 20 locale pages use `index,follow`, visible byline dates and `BlogPosting` dates; all canonical locale routes appear in `sitemap.xml` with the actual sitemap modification date.
 - The analytics-consent notice and settings use the current page language, including French and German.
+- Las portadas definen los enlaces de servicios, guías y blog en el HTML de su idioma. El script de traducción no los reescribe. Los identificadores de servicio se usan para medir clics cuando hay consentimiento.
+- `node --test tests/service-links.e2e.test.cjs` comprueba las cinco portadas sin JavaScript, con el script actual y con una simulación del script anterior a francés y alemán. `node --test tests/analytics-consent.test.cjs` comprueba la medición de clics con HTML actual y almacenado.
 - `python3 scripts/sync_locale_routes.py` verifies route inventory, metadata, selectors, localized links and sitemap coverage, and can add newly published canonical routes for all five locales. The quotes tool and feedback survey stay out of the public sitemap.
 
 ## Portadas públicas: carga móvil

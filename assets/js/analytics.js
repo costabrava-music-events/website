@@ -224,7 +224,7 @@
 
       const href = link.getAttribute("href") || "";
       const ctaLocation = link.getAttribute("data-cta-location") || "";
-      const service = link.getAttribute("data-service-link") || "";
+      const service = link.getAttribute("data-service-id") || link.getAttribute("data-service-link") || "";
 
       if (href.includes("wa.me/") || href.includes("api.whatsapp.com/")) {
         track("contact_whatsapp_click", {

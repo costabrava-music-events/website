@@ -124,6 +124,19 @@ test("sanitizes referrers and omits link text and URLs from contact events", () 
   }
 });
 
+test("records service clicks for current and cached homepage markup", () => {
+  const { calls, window } = runWithPreference("granted");
+  const click = calls.find(([type]) => type === "click-listener")[1];
+  for (const attributes of [{ "data-service-id": "dj" }, { "data-service-link": "sound" }]) {
+    const link = { getAttribute: (name) => attributes[name] || (name === "href" ? "/fr/service.html" : "") };
+    click({ target: { closest: () => link } });
+  }
+  const events = Array.from(window.dataLayer, (args) => Array.from(args)).filter(([type]) => type === "event");
+  assert.deepEqual(events.map(([, name, params]) => [name, params.service]), [
+    ["service_link_click", "dj"], ["service_link_click", "sound"],
+  ]);
+});
+
 test("renders localized consent choices without a persistent footer control", () => {
   const expected = {
     fr: [

@@ -26,6 +26,14 @@
       "cwd": "."
     },
     {
+      "name": "Localized homepage links with current and cached scripts",
+      "argv": ["node", "--test", "tests/service-links.e2e.test.cjs"],
+      "kind": "test",
+      "required": true,
+      "timeout": 120,
+      "cwd": "."
+    },
+    {
       "name": "Analytics consent and contact browser flow",
       "argv": ["node", "--test", "tests/contact-form.e2e.test.cjs"],
       "kind": "test",
