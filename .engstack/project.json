@@ -184,6 +184,14 @@
       "required": true,
       "timeout": 30,
       "cwd": "."
+    },
+    {
+      "name": "Responsive homepage header sizing",
+      "argv": ["node", "--test", "tests/header-sizing.e2e.test.cjs"],
+      "kind": "runtime",
+      "required": true,
+      "timeout": 180,
+      "cwd": "."
     }
   ],
   "protected": [
