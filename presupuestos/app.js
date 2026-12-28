@@ -9,16 +9,20 @@ import {
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   getFirestore,
   orderBy,
   query,
   runTransaction,
   serverTimestamp,
+  where,
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { bindSavedQuotesToggle } from "./saved-quotes-toggle.mjs";
 import { bindArtistCatalog } from "./artist-catalog-ui.mjs";
+import { createClientStore, ClientIdentityConflict, clientHash, normalizeClientName, normalizeClientIds, replacePrimaryClientIds, addSecondaryClientId } from "./client-directory.mjs";
+import { bindClientDirectory } from "./client-directory-ui.mjs";
 import { artistId, mergeArtistImport, normalizeArtist } from "./artist-catalog.mjs";
 import { areQuoteLineInputsValid, createQuoteDomain, readQuoteLineInput, resolveQuoteLanguageSelection } from "./quote-domain.mjs";
 
@@ -34,6 +38,7 @@ const adminEmails = ["albertarredondoalfaro@gmail.com", "danifocus.40@gmail.com"
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app, "cbme-quotes");
+const clientStore = createClientStore({ db, doc, collection, getDoc, getDocs, query, where, runTransaction, serverTimestamp });
 
 (() => {
   const data = window.CBME_QUOTE_DATA;
@@ -63,6 +68,8 @@ const db = getFirestore(app, "cbme-quotes");
   let savedQuotes = [];
   let previewRenderTimeout = null;
   let currentUser;
+  const linkedClientCache = new Map();
+  let addingNamedClientIdentity = false;
   let isPrinting = false;
   let isSaving = false;
   let isLoadingQuote = false;
@@ -227,6 +234,7 @@ const db = getFirestore(app, "cbme-quotes");
     previewRenderTimeout = null;
     renderForms();
     renderCatalog();
+    renderClientLink();
     renderItems();
     renderTerms();
     renderPreview();
@@ -252,7 +260,7 @@ const db = getFirestore(app, "cbme-quotes");
   }
 
   function renderForms() {
-    ["language", "quoteNumber", "quoteDate", "validUntil", "clientName", "clientEmail", "status", "eventName", "eventDate", "eventPlace", "guests", "intro"].forEach((field) => ($(`#${field}`).value = state[field]));
+    ["language", "quoteNumber", "quoteDate", "validUntil", "clientName", "clientEmail", "clientPhone", "status", "eventName", "eventDate", "eventPlace", "guests", "intro"].forEach((field) => ($(`#${field}`).value = state[field]));
     $("#includeTax").checked = state.includeTax;
     $("#hideBranding").checked = state.hideBranding;
     $("#copySummary").textContent = t("copySummary");
@@ -392,6 +400,48 @@ const db = getFirestore(app, "cbme-quotes");
     return revision + 1;
   }
 
+  function renderClientLink() {
+    $("#clientLinkStatus").textContent = state.clientId ? "Ficha vinculada al presupuesto" : "";
+    clientDirectory.updateSelection();
+    const list = $("#quoteClientContacts");
+    const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.clientId : "";
+    const ids = normalizeClientIds(state.clientId, state.clientIds).filter((id) => id !== state.clientId);
+    list.replaceChildren();
+    for (const id of ids) {
+      const client = linkedClientCache.get(id);
+      const item = document.createElement("li");
+      const label = document.createElement("span");
+      const name = client ? [client.name, client.email, client.phone].filter(Boolean).join(" · ") :
+        client === null ? "Contacto no disponible" : "Cargando contacto…";
+      label.textContent = name;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "text-button";
+      remove.dataset.clientId = id;
+      remove.textContent = "Quitar";
+      remove.setAttribute("aria-label", "Quitar " + name);
+      remove.addEventListener("click", () => {
+        state.clientIds = state.clientIds.filter((entry) => entry !== id);
+        renderClientLink();
+        saveState();
+        $("#quoteClientContactsStatus").textContent = "Contacto adicional eliminado.";
+        (list.querySelector("button") || $("#findClient")).focus();
+      });
+      item.append(label, remove);
+      list.append(item);
+      if (!linkedClientCache.has(id) && currentUser) {
+        const uid = currentUser.uid;
+        linkedClientCache.set(id, undefined);
+        clientStore.getClient(id).catch(() => null).then((entry) => {
+          if (currentUser?.uid !== uid) return;
+          linkedClientCache.set(id, entry);
+          if (state.clientIds.includes(id)) renderClientLink();
+        });
+      }
+    }
+    if (focusedId) list.querySelector(`[data-client-id="${focusedId}"]`)?.focus();
+  }
+
   async function saveQuote() {
     if (!currentUser || isSaving || isLoadingQuote || isLoadingQuotes || isDeleting) return;
     if (!syncAndValidateQuote()) return;
@@ -404,17 +454,50 @@ const db = getFirestore(app, "cbme-quotes");
     setEditorBusy(true);
     flushPreviewRender(true);
     const quoteRef = state.quoteId ? doc(db, "quotes", state.quoteId) : doc(collection(db, "quotes"));
-    const quoteData = { ...state, quoteId: quoteRef.id };
-    const payload = JSON.stringify(quoteData);
+    state.quoteId = quoteRef.id;
+    saveState();
     const total = totals();
     try {
-      await runTransaction(db, async (transaction) => {
+      let namedClientId = "";
+      if (state.clientId && (state.clientEmail.trim() || state.clientPhone.trim())) {
+        const selected = await clientStore.getClient(state.clientId);
+        if (selected && !selected.email && !selected.phone &&
+            !window.confirm("Se añadirá el correo o teléfono a la ficha seleccionada. ¿Continuar?")) {
+          setSaveStatus("Guardado cancelado. Revisa la ficha seleccionada.");
+          return;
+        }
+      }
+      if (!state.clientId && !state.clientEmail.trim() && !state.clientPhone.trim() && state.clientName.trim()) {
+        const ownId = await clientHash("quote:" + quoteRef.id);
+        const ownContact = await clientStore.getClient(ownId);
+        const replacing = ownContact && normalizeClientName(ownContact.name) !== normalizeClientName(state.clientName);
+        const replacementId = replacing ? await clientHash("quote:" + quoteRef.id + ":name:" + normalizeClientName(state.clientName)) : "";
+        const matches = (await clientStore.findClientsByName(state.clientName, ownId)).filter((client) => client.id !== replacementId);
+        if ((replacing || matches.length) && !window.confirm("Hay una ficha previa o fichas con ese nombre. ¿Crear una ficha distinta? Cancela para seleccionar una existente.")) {
+          clientDirectory.open(state.clientName);
+          setSaveStatus("Selecciona la ficha existente o confirma una ficha distinta.");
+          return;
+        }
+        namedClientId = replacementId;
+      }
+      const link = await runTransaction(db, async (transaction) => {
         const current = await transaction.get(quoteRef);
         const version = current.exists() ? Number(current.data().version || 0) + 1 : 1;
+        const client = await clientStore.prepareQuoteLink(transaction, {
+          name: state.clientName, email: state.clientEmail, phone: state.clientPhone,
+        }, {
+          status: state.status, previousStatus: current.exists() ? current.data().status : "",
+          quoteId: quoteRef.id, preferredId: state.clientId, language: state.language, namedClientId,
+        });
+        if (!client.id && state.clientIds.length) throw new Error("Vincula el cliente principal o quita los contactos adicionales antes de guardar.");
+        const clientIds = normalizeClientIds(client.id, state.clientIds);
+        const payload = JSON.stringify({ ...state, quoteId: quoteRef.id, clientId: client.id, clientIds });
         const summary = {
           quoteNumber: String(state.quoteNumber || ""),
           clientName: String(state.clientName || ""),
           clientEmail: String(state.clientEmail || ""),
+          clientId: client.id,
+          clientIds,
           eventName: String(state.eventName || ""),
           eventDate: String(state.eventDate || ""),
           status: state.status,
@@ -425,10 +508,17 @@ const db = getFirestore(app, "cbme-quotes");
           updatedAt: serverTimestamp(),
         };
         if (!current.exists()) summary.createdAt = serverTimestamp();
+        client.write();
         transaction.set(quoteRef, summary, { merge: current.exists() });
         transaction.set(doc(collection(quoteRef, "versions"), String(version)), { version, payload, savedBy: currentUser.uid, savedAt: serverTimestamp() });
+        return { id: client.id, ids: clientIds, outcome: client.outcome };
       });
       state.quoteId = quoteRef.id;
+      state.clientId = link.id;
+      state.clientIds = link.ids;
+      addingNamedClientIdentity = false;
+      renderClientLink();
+      clientDirectory.refresh();
       saveState();
       try {
         await loadSavedQuotes();
@@ -437,10 +527,18 @@ const db = getFirestore(app, "cbme-quotes");
         setSaveStatus("Guardado, pero no se ha podido actualizar el histórico");
         return;
       }
-      setSaveStatus("Guardado");
+      setSaveStatus(link.outcome === "created" ? "Guardado · Ficha de cliente creada" :
+        link.outcome === "linked" ? "Guardado · Cliente vinculado" : "Guardado · Añade nombre, correo o teléfono para vincular un cliente");
     } catch (error) {
       console.error(error);
-      setSaveStatus(error.code === "permission-denied" ? "No tienes permisos para guardar este presupuesto" : "No se ha podido guardar");
+      if (error instanceof ClientIdentityConflict) {
+        $("#clientDirectory").open = true;
+        clientDirectory.open(state.clientName);
+        setSaveStatus(error.message);
+      } else {
+        setSaveStatus(error.code === "permission-denied" ? "No tienes permisos para guardar este presupuesto" :
+          ["Revisa el nombre, el correo y el teléfono del cliente.", "Vincula el cliente principal o quita los contactos adicionales antes de guardar."].includes(error.message) ? error.message : "No se ha podido guardar");
+      }
     } finally {
       isSaving = false;
       button.disabled = false;
@@ -465,6 +563,7 @@ const db = getFirestore(app, "cbme-quotes");
     try {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       state = normalizeState(JSON.parse(quote.payload));
+      addingNamedClientIdentity = false;
       state.quoteId = id;
       render();
       setSaveStatus(`Presupuesto cargado · versión ${quote.version || 1}`);
@@ -539,6 +638,22 @@ const db = getFirestore(app, "cbme-quotes");
       return true;
     }
     if (field in state) {
+      if (field === "clientName" && state.clientId && state.clientName !== target.value &&
+          ((!state.clientEmail.trim() && !state.clientPhone.trim()) || addingNamedClientIdentity)) {
+        state.clientIds = replacePrimaryClientIds(state.clientId, "", state.clientIds);
+        state.clientId = "";
+        addingNamedClientIdentity = false;
+        renderClientLink();
+      }
+      if (["clientEmail", "clientPhone"].includes(field) && state[field] !== target.value) {
+        if (state.clientId && (addingNamedClientIdentity || (!state.clientEmail.trim() && !state.clientPhone.trim()))) {
+          addingNamedClientIdentity = true;
+        } else {
+          state.clientIds = replacePrimaryClientIds(state.clientId, "", state.clientIds);
+          state.clientId = "";
+        }
+        renderClientLink();
+      }
       state[field] = target.type === "checkbox" ? target.checked : target.value;
       schedulePreviewRender();
       return true;
@@ -562,7 +677,7 @@ const db = getFirestore(app, "cbme-quotes");
   }
 
   function syncStateFromForm() {
-    ["language", "quoteNumber", "quoteDate", "validUntil", "clientName", "clientEmail", "status", "eventName", "eventDate", "eventPlace", "guests", "intro"].forEach((field) => {
+    ["language", "quoteNumber", "quoteDate", "validUntil", "clientName", "clientEmail", "clientPhone", "status", "eventName", "eventDate", "eventPlace", "guests", "intro"].forEach((field) => {
       const target = $(`#${field}`);
       if (!target) return;
       state[field] = field === "guests" ? Number(target.value || 0) : target.value;
@@ -844,6 +959,47 @@ const db = getFirestore(app, "cbme-quotes");
     return escapeHtml(value).replaceAll("\n", " ");
   }
 
+  const clientDirectory = bindClientDirectory(document, {
+    store: clientStore,
+    isAuthorized: () => !!currentUser,
+    getLinkedIds: () => state.clientIds,
+    getPrimaryId: () => state.clientId,
+    onUseClient: (client) => {
+      const current = [state.clientName, state.clientEmail, state.clientPhone];
+      const next = [client.name || "", client.email || "", client.phone || ""];
+      if (current.some((value, index) => value && value !== next[index]) &&
+          !window.confirm("¿Sustituir los datos del cliente en este presupuesto?")) return false;
+      state.clientIds = replacePrimaryClientIds(state.clientId, client.id, state.clientIds);
+      state.clientId = client.id;
+      addingNamedClientIdentity = false;
+      linkedClientCache.set(client.id, client);
+      state.clientName = client.name || "";
+      state.clientEmail = client.email || "";
+      state.clientPhone = client.phone || "";
+      render();
+      setSaveStatus("Ficha seleccionada · Guarda el presupuesto para vincularla");
+      return true;
+    },
+    onAddClient: (client) => {
+      try { state.clientIds = addSecondaryClientId(state.clientId, state.clientIds, client.id); }
+      catch (error) {
+        $("#quoteClientContactsStatus").textContent = error.message;
+        return false;
+      }
+      linkedClientCache.set(client.id, client);
+      renderClientLink();
+      saveState();
+      $("#quoteClientContactsStatus").textContent = "Contacto adicional añadido.";
+      return true;
+    },
+    onOpenQuote: async (id) => {
+      const snapshot = await getDoc(doc(db, "quotes", id));
+      if (!snapshot.exists()) throw new Error("Presupuesto no disponible.");
+      savedQuotes = [...savedQuotes.filter((entry) => entry.id !== id), { id, ...snapshot.data() }];
+      await openQuote(id);
+    },
+  });
+  $("#findClient").addEventListener("click", () => clientDirectory.open());
   const artistCatalog = bindArtistCatalog(document, {
     loadArtists, importArtists, saveArtist,
     addItem: (item) => {
@@ -855,6 +1011,10 @@ const db = getFirestore(app, "cbme-quotes");
   render();
   onAuthStateChanged(auth, async (user) => {
     artistCatalog.reset();
+    linkedClientCache.clear();
+    $("#quoteClientContacts").replaceChildren();
+    $("#quoteClientContactsStatus").textContent = "";
+    clientDirectory.reset();
     if (!user) {
       currentUser = null;
       savedQuotes = [];

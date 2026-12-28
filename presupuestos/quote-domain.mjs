@@ -1,3 +1,5 @@
+import { normalizeClientIds, validClientId } from "./client-directory.mjs";
+
 const DEFAULT_LANGUAGE = "ca";
 const QUOTE_STATUSES = ["draft", "sent", "accepted", "discarded"];
 
@@ -81,6 +83,9 @@ export function createQuoteDomain(data, { now = () => new Date() } = {}) {
       validUntil: "",
       clientName: "",
       clientEmail: "",
+      clientPhone: "",
+      clientId: "",
+      clientIds: [],
       status: "draft",
       eventName: templateText(template, language).eventType,
       eventDate: "",
@@ -120,6 +125,9 @@ export function createQuoteDomain(data, { now = () => new Date() } = {}) {
       ...fresh,
       ...draft,
       language,
+      clientId: typeof draft.clientId === "string" && /^[a-f0-9]{64}$/.test(draft.clientId) ? draft.clientId : "",
+      clientIds: normalizeClientIds(validClientId(draft.clientId) ? draft.clientId : "", draft.clientIds),
+      clientPhone: String(draft.clientPhone || ""),
       quoteDate: isValidDateValue(draft.quoteDate) ? draft.quoteDate : fresh.quoteDate,
       validUntil: isValidDateValue(draft.validUntil) ? draft.validUntil : "",
       eventDate: isValidDateValue(draft.eventDate) ? draft.eventDate : "",
