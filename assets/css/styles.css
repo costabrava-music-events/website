@@ -7,6 +7,7 @@
 :root {
   /* Used for subtle noise overlay opacity tweaks */
   --cbme-noise-opacity: 0.08;
+  --cbme-home-control-size: 2.75rem;
 }
 
 /* Alpine: hide elements until Alpine is ready */
@@ -85,9 +86,25 @@ body.cbme-lock {
 }
 
 .cbme-hero-logo {
-  height: clamp(10rem, calc(5.5rem + 18vw), 20rem);
+  height: clamp(11rem, calc(6.125rem + 19.8vw), 22rem);
   opacity: 1;
   filter: drop-shadow(0 0.5rem 1.625rem rgba(0, 0, 0, 0.3));
+}
+
+/* The homepage controls share their visual and interactive height. */
+.cbme-home-instagram {
+  width: var(--cbme-home-control-size);
+  height: var(--cbme-home-control-size);
+}
+
+#language-selector {
+  height: var(--cbme-home-control-size);
+  padding: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+#language-selector .cbme-lang-select {
+  min-height: var(--cbme-home-control-size);
 }
 
 .cbme-hero-title {
