@@ -191,8 +191,6 @@ window.cbmeApp = function cbmeApp() {
   if (!selector || languageOptions.length === 0) return;
   const canUseCanonicalUrls = () =>
     window.location.protocol === "http:" || window.location.protocol === "https:";
-  const isStaticLocalePath = (path) =>
-    ["ca", "en", "fr", "de"].some((locale) => path.startsWith(`/${locale}/`));
   const goToCanonicalLocale = (locale, mode = "assign") => {
     if (!canUseCanonicalUrls()) return false;
     const localePath = { es: "/", ca: "/ca/", en: "/en/", fr: "/fr/", de: "/de/" }[locale];
@@ -207,33 +205,6 @@ window.cbmeApp = function cbmeApp() {
     window.location[mode](target.href);
     return true;
   };
-  const localPrefix = () => {
-    const path = window.location.pathname || "";
-    return isStaticLocalePath(path) ? "../" : "./";
-  };
-  const localHref = (path) => `${localPrefix()}${path}`;
-  const guidesHub = {
-    es: "es/guias-locales.html",
-    ca: "ca/guies-locals.html",
-    en: "en/local-guides.html",
-    fr: "fr/local-guides.html",
-    de: "de/local-guides.html",
-  };
-  const blogHub = {
-    es: "es/blog.html",
-    ca: "ca/blog.html",
-    en: "en/blog.html",
-    fr: "fr/blog.html",
-    de: "de/blog.html",
-  };
-  const serviceLinks = {
-    es: { dj: "es/dj-bodas-costa-brava.html", sound: "es/alquiler-sonido-eventos-girona.html", decor: "es/decoracion-eventos-costa-brava.html", privateEvents: "es/musica-eventos-privados-girona.html" },
-    ca: { dj: "ca/dj-bodas-costa-brava.html", sound: "ca/alquiler-sonido-eventos-girona.html", decor: "ca/decoracion-eventos-costa-brava.html", privateEvents: "ca/musica-eventos-privados-girona.html" },
-    en: { dj: "en/dj-bodas-costa-brava.html", sound: "en/alquiler-sonido-eventos-girona.html", decor: "en/decoracion-eventos-costa-brava.html", privateEvents: "en/musica-eventos-privados-girona.html" },
-    fr: { dj: "fr/dj-bodas-costa-brava.html", sound: "fr/alquiler-sonido-eventos-girona.html", decor: "fr/decoracion-eventos-costa-brava.html", privateEvents: "fr/musica-eventos-privados-girona.html" },
-    de: { dj: "de/dj-bodas-costa-brava.html", sound: "de/alquiler-sonido-eventos-girona.html", decor: "de/decoracion-eventos-costa-brava.html", privateEvents: "de/musica-eventos-privados-girona.html" },
-  };
-
   const translations = {
     es: {
       ...(window.CBME_CONTACT_COPY?.es || {}),
@@ -541,16 +512,6 @@ window.cbmeApp = function cbmeApp() {
       const key = node.getAttribute("data-i18n-html");
       if (!key || !dict[key]) return;
       node.innerHTML = dict[key];
-    });
-
-    const guidesLink = document.querySelector("#local-guides-link");
-    if (guidesLink && guidesHub[locale]) guidesLink.setAttribute("href", localHref(guidesHub[locale]));
-    const blogLink = document.querySelector("#blog-link");
-    if (blogLink && blogHub[locale]) blogLink.setAttribute("href", localHref(blogHub[locale]));
-    document.querySelectorAll("[data-service-link]").forEach((node) => {
-      const key = node.getAttribute("data-service-link");
-      const href = serviceLinks[locale] && serviceLinks[locale][key];
-      if (href) node.setAttribute("href", localHref(href));
     });
 
   };
