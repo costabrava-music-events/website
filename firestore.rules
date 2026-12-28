@@ -113,12 +113,14 @@ service cloud.firestore {
     function isValidArtist(data) {
       return data.keys().hasOnly([
         'email', 'name', 'formats', 'area', 'links', 'pricingNotes', 'missing', 'notes',
-        'clientDescription', 'clientPrice', 'status', 'revision', 'updatedBy', 'updatedAt'
+        'clientDescription', 'clientPrice', 'status', 'revision', 'updatedBy', 'updatedAt', 'contactEmail'
       ]) && data.keys().hasAll([
         'email', 'name', 'formats', 'area', 'links', 'pricingNotes', 'missing', 'notes',
         'clientDescription', 'clientPrice', 'status', 'revision', 'updatedBy', 'updatedAt'
       ]) &&
-        validText(data.email, 254) && data.email.matches('^[^ @]+@[^ @]+[.][^ @]+$') &&
+        validText(data.email, 254) && (data.email == '' || data.email.matches('^[^\\s@]+@[^\\s@]+[.][^\\s@]+$')) &&
+        (!('contactEmail' in data) || (validText(data.contactEmail, 254) &&
+          (data.contactEmail == '' || (data.email == '' && data.contactEmail.matches('^[^\\s@]+@[^\\s@]+[.][^\\s@]+$'))))) &&
         validText(data.name, 200) && data.name.size() > 0 &&
         validText(data.formats, 1000) && validText(data.area, 300) &&
         validText(data.links, 3000) && validText(data.pricingNotes, 3000) &&

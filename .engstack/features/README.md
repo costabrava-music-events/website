@@ -50,6 +50,7 @@
 
 - El editor abre el historial plegado y permite consultarlo sin alterar el presupuesto en curso.
 - El menú de artistas requiere una cuenta administradora verificada. Las fichas se importan desde el registro privado, quedan pendientes de revisión y solo se añaden al presupuesto tras aprobación y entrada de un precio para el evento.
+- La versión 2 del archivo permite fichas sin correo y utiliza el nombre normalizado para identificarlas. Los nombres ambiguos se omiten cuando una ficha carece de correo. Las fichas sin correo admiten después un correo de contacto privado. El correo usado como identidad al importar permanece inmutable.
 - La importación es explícita. Una actualización de datos privados vuelve a poner la ficha en revisión y conserva la descripción y el precio para cliente. Los permisos de publicación y las notas privadas no se incorporan al presupuesto.
 - Verificación con `node --test presupuestos/artist-catalog.test.mjs`, `sh scripts/artist_network/verify.sh` y la prueba de historial anterior. Para comprobar las reglas con el emulador local, ejecutar `FIRESTORE_EMULATOR_HOST=127.0.0.1:PUERTO node --test presupuestos/artist-catalog.rules.test.mjs` contra el proyecto de prueba `demo-cbme` con `firestore.rules`.
 

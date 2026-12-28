@@ -23,7 +23,7 @@ import { bindSavedQuotesToggle } from "./saved-quotes-toggle.mjs";
 import { bindArtistCatalog } from "./artist-catalog-ui.mjs";
 import { createClientStore, ClientIdentityConflict, clientHash, normalizeClientName, normalizeClientIds, replacePrimaryClientIds, addSecondaryClientId } from "./client-directory.mjs";
 import { bindClientDirectory } from "./client-directory-ui.mjs";
-import { artistId, mergeArtistImport, normalizeArtist } from "./artist-catalog.mjs";
+import { artistDocumentId, normalizedArtistName, mergeArtistImport, normalizeArtist } from "./artist-catalog.mjs";
 import { areQuoteLineInputsValid, createQuoteDomain, readQuoteLineInput, resolveQuoteLanguageSelection } from "./quote-domain.mjs";
 
 const firebaseConfig = {
@@ -359,10 +359,15 @@ const clientStore = createClientStore({ db, doc, collection, getDoc, getDocs, qu
     const user = requireCatalogAdmin();
     let added = 0;
     let updated = 0;
+    const existingArtists = await loadArtists();
     for (const artist of artists) {
       if (requireCatalogAdmin().uid !== user.uid) throw new Error("Sesión modificada.");
       const clean = normalizeArtist(artist, "pending_review");
-      const id = await artistId(clean.email);
+      const id = await artistDocumentId(clean);
+      // A name alone cannot establish that two records refer to the same artist.
+      const ambiguous = existingArtists.some((entry) => entry.id !== id &&
+        normalizedArtistName(entry.name) === normalizedArtistName(clean.name) && (!entry.email || !clean.email));
+      if (ambiguous) continue;
       const ref = doc(db, "artistCatalog", id);
       const outcome = await runTransaction(db, async (transaction) => {
         const existing = await transaction.get(ref);
@@ -379,7 +384,10 @@ const clientStore = createClientStore({ db, doc, collection, getDoc, getDocs, qu
         transaction.set(ref, { ...clean, revision: 1, updatedBy: user.uid, updatedAt: serverTimestamp() });
         return "added";
       });
-      if (outcome === "added") added++;
+      if (outcome === "added") {
+        added++;
+        existingArtists.push({ ...clean, id });
+      }
       if (outcome === "updated") updated++;
     }
     return { added, updated, skipped: artists.length - added - updated };
@@ -388,11 +396,11 @@ const clientStore = createClientStore({ db, doc, collection, getDoc, getDocs, qu
   async function saveArtist(id, artist, revision) {
     const user = requireCatalogAdmin();
     const clean = normalizeArtist(artist);
-    if (await artistId(clean.email) !== id) throw new Error("El correo de la ficha no coincide.");
+    if (clean.email && await artistDocumentId(clean) !== id) throw new Error("El correo de la ficha no coincide.");
     const ref = doc(db, "artistCatalog", id);
     await runTransaction(db, async (transaction) => {
       const current = await transaction.get(ref);
-      if (!current.exists() || current.data().revision !== revision) {
+      if (!current.exists() || current.data().revision !== revision || current.data().email !== clean.email) {
         throw new Error("La ficha cambió. Actualiza el catálogo antes de guardar.");
       }
       transaction.set(ref, { ...clean, revision: revision + 1, updatedBy: user.uid, updatedAt: serverTimestamp() });

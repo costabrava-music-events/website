@@ -1,6 +1,6 @@
 import { artistQuoteItem, normalizeArtist, parseArtistExport } from "./artist-catalog.mjs";
 
-const fields = ["name", "formats", "area", "links", "pricingNotes", "missing", "notes", "clientDescription", "clientPrice", "status"];
+const fields = ["contactEmail", "name", "formats", "area", "links", "pricingNotes", "missing", "notes", "clientDescription", "clientPrice", "status"];
 const statuses = { pending_review: "Pendiente", approved: "Aprobado", declined: "Descartado" };
 
 export function bindArtistCatalog(root, { loadArtists, importArtists, saveArtist, addItem }) {
@@ -50,7 +50,8 @@ export function bindArtistCatalog(root, { loadArtists, importArtists, saveArtist
     const artist = artists.find((entry) => entry.id === selected);
     $("#artistEditor").hidden = !artist;
     if (!artist) return;
-    $("#artistEmail").textContent = artist.email;
+    $("#artistEmail").textContent = artist.email || artist.contactEmail || "Sin correo registrado";
+    $("#artistContactEmailLabel").hidden = !!artist.email;
     for (const field of fields) $("#artist-" + field).value = artist[field] || "";
     $("#artistEventPrice").value = "";
     $("#addArtistItem").disabled = artist.status !== "approved";

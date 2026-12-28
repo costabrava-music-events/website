@@ -47,5 +47,24 @@ test("private artist rules restrict access and validate writes", { skip: !enable
   assert.equal((await write(admin)).status, 403);
   assert.equal((await write(admin, { revision: 2, status: "approved" })).status, 200);
   assert.equal((await write(admin, { revision: 3, email: "other@example.test" })).status, 403);
+  assert.equal((await write(admin, { revision: 3, email: "" })).status, 403);
   assert.equal((await fetch(base + "/artistCatalog/" + id, { method: "DELETE", headers: headers(admin) })).status, 403);
+  const namedId = randomBytes(32).toString("hex");
+  const namedWrite = (revision, email, auth, contactEmail = "") => fetch(base + ":commit", {
+    method: "POST", headers: headers(auth),
+    body: JSON.stringify({ writes: [{ update: {
+      name: "projects/" + project + "/databases/(default)/documents/artistCatalog/" + namedId,
+      fields: Object.fromEntries(Object.entries({ ...values, email, revision, contactEmail }).map(([key, value]) =>
+        [key, typeof value === "number" ? { integerValue: String(value) } : { stringValue: value }])),
+    }, updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }] }] }),
+  });
+  assert.equal((await namedWrite(1, "", undefined)).status, 403);
+  assert.equal((await namedWrite(1, "invalid", admin)).status, 403);
+  assert.equal((await namedWrite(1, "x\n@example.test", admin)).status, 403);
+  assert.equal((await namedWrite(1, "", admin, "x\n@example.test")).status, 403);
+  assert.equal((await namedWrite(1, "", admin)).status, 200);
+  assert.equal((await namedWrite(2, "", admin)).status, 200);
+  assert.equal((await namedWrite(3, "", admin, "contact@example.test")).status, 200);
+  assert.equal((await namedWrite(4, "", admin, "invalid")).status, 403);
+  assert.equal((await namedWrite(4, "new@example.test", admin)).status, 403);
 });

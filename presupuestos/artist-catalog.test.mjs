@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { artistId, artistQuoteItem, mergeArtistImport, normalizeArtist, parseArtistExport } from "./artist-catalog.mjs";
+import { artistId, artistDocumentId, artistQuoteItem, mergeArtistImport, normalizeArtist, parseArtistExport } from "./artist-catalog.mjs";
 
 const exported = {
   email: "Artist@Example.test", name: "Example", formats: ["Guitar"], area: "Girona",
@@ -46,4 +46,23 @@ test("identity uses normalized email and the editor exposes the private menu", a
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
   assert.match(html, /<details id="artistCatalog">[\s\S]*Consultar artistas colaboradores/);
   assert.match(html, /id="addArtistItem"[^>]*disabled/);
+});
+
+test("version 2 supports missing email with stable, distinct identities", async () => {
+  const noEmail = { ...exported, email: "", name: "  Example   Band " };
+  const [artist] = parseArtistExport({ version: 2, artists: [noEmail] });
+  assert.equal(artist.email, "");
+  assert.equal(artist.status, "pending_review");
+  assert.equal(await artistDocumentId(artist), await artistDocumentId({ email: "", name: "example band" }));
+  assert.notEqual(await artistDocumentId(artist), await artistId("example band"));
+  assert.equal(await artistDocumentId({ email: exported.email, name: "Anything" }), await artistId(exported.email));
+  assert.throws(() => parseArtistExport({ version: 1, artists: [noEmail] }));
+  assert.throws(() => parseArtistExport({ version: 2, artists: [noEmail, { ...noEmail, name: "example band" }] }));
+  assert.throws(() => parseArtistExport({ version: 2, artists: [noEmail, { ...noEmail, email: "band@example.test" }] }));
+  assert.throws(() => parseArtistExport({ version: 2, artists: [{ ...noEmail, email: "invalid" }] }));
+  assert.equal(normalizeArtist({ ...artist, contactEmail: "CONTACT@EXAMPLE.TEST" }).contactEmail, "contact@example.test");
+  assert.throws(() => normalizeArtist({ ...artist, contactEmail: "invalid" }));
+  assert.throws(() => normalizeArtist({ ...approved, contactEmail: "other@example.test" }));
+  assert.throws(() => normalizeArtist({ ...artist, name: "" }));
+  assert.throws(() => artistQuoteItem(artist, 100));
 });
